@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img">
+<title>Woven grass-basket border, repeats horizontally</title>
+<g stroke-width="1.6"><path pathLength="1" d="M0 3C16 2.4 32 3.6 48 3"/><path pathLength="1" d="M0 29C16 29.6 32 28.4 48 29"/></g>
+<g stroke-width="1.4"><path pathLength="1" d="M0 24.5Q6 17 12 8.5Q18 17 24 24.5Q30 17 36 8.5Q42 17 48 24.5"/></g>
+<g stroke-width="1.2"><path pathLength="1" d="M8.5 22.5L12 16.5L15.5 22.5M32.5 22.5L36 16.5L39.5 22.5"/><path pathLength="1" d="M20.5 9.5L24 15.5L27.5 9.5M44.5 9.5L48 15.5M0 15.5L3.5 9.5"/><path pathLength="1" d="M2 3.4l1.4 2.6M8 3.4l1.4 2.6M14 3.4l1.4 2.6M20 3.4l1.4 2.6M26 3.4l1.4 2.6M32 3.4l1.4 2.6M38 3.4l1.4 2.6M44 3.4l1.4 2.6"/><path pathLength="1" d="M5 28.6l1.4-2.6M11 28.6l1.4-2.6M17 28.6l1.4-2.6M23 28.6l1.4-2.6M29 28.6l1.4-2.6M35 28.6l1.4-2.6M41 28.6l1.4-2.6M47 28.6l1.4-2.6"/></g>
+</svg>

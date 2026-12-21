@@ -496,9 +496,9 @@ refresh()
   document.fonts?.ready.then(layout)
 }
 
-// Line illustrations draw themselves in the first time their page comes into view
+// Line illustrations draw themselves in, and the engraved pieces rise in, the first time their page comes into view
 {
-  const art=document.querySelectorAll('.deco.draw')
+  const art=document.querySelectorAll('.deco.draw,.art')
   if(!('IntersectionObserver' in window))art.forEach(el=>el.classList.add('on'))
   else{
     const seen=new IntersectionObserver(list=>{

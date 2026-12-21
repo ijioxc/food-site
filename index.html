@@ -41,6 +41,8 @@
 <main>
 <!-- 1 · home: the cover, a printed card like the rest. Africa in one line; Eswatini, drawn to its real shape, lights up -->
 <section class="page hero" id="home" aria-labelledby="mark">
+<!-- engraved pieces (ChatGPT, assets/raster): they sit in the empty corners of the cards, beside the line drawings -->
+<img class="art art--turaco" src="assets/raster/turaco.webp" width="467" height="560" alt="" aria-hidden="true" decoding="async">
 <div class="hero-map" aria-hidden="true">
 <svg id="africa"><defs><linearGradient id="flagline" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4f9c"/><stop offset=".22" stop-color="#2a4f9c"/><stop offset=".34" stop-color="#c9951c"/><stop offset=".5" stop-color="#9e1b2a"/><stop offset=".66" stop-color="#c9951c"/><stop offset=".78" stop-color="#2a4f9c"/><stop offset="1" stop-color="#2a4f9c"/></linearGradient><!-- hand-drawn: a slow wobble along the line, then a fine pencil grain on its edges --><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="7" result="wobble"/><feDisplacementMap in="SourceGraphic" in2="wobble" scale="6" xChannelSelector="R" yChannelSelector="G" result="drawn"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3" result="grain"/><feDisplacementMap in="drawn" in2="grain" scale="1.8" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="21" result="wobble"/><feDisplacementMap in="SourceGraphic" in2="wobble" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></defs><path id="sketch"/><path id="coast"/><path id="eswatini"/></svg>
 <span class="dot"></span>
@@ -64,6 +66,7 @@
 
 <!-- 2 · menu: a printed card. Four plates as a text list, the drinks in a framed box, a cart runs along the bottom -->
 <section class="page menu" id="menu" aria-labelledby="menuTitle">
+<img class="art art--maize-cobs" src="assets/raster/maize-cobs.webp" width="395" height="560" alt="" aria-hidden="true" loading="lazy" decoding="async">
 <div class="wrap page-body menu-body">
 <div class="menu-head">
 <h2 class="title" id="menuTitle" data-en="Menu">菜單</h2>
@@ -106,12 +109,15 @@
 <p><span id="pairTitle" data-en="First visit? Porridge + charcoal chicken">第一次來，點玉米粥＋炭烤雞</span> <em id="pairPrice">NT$ 300</em></p>
 <button id="pair" class="btn" data-en="Add both">兩道都加入</button>
 </div>
+<img class="art art--calabash" src="assets/raster/calabash.webp" width="560" height="469" alt="" aria-hidden="true" loading="lazy" decoding="async">
 <div class="deco deco--pot draw" aria-hidden="true"><svg viewBox="0 0 260 250" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g stroke-width="2.6"><path style="--i:0.000" pathLength="1" d="M70 104C46 122 40 170 76 196C100 213 160 213 184 196C220 170 214 122 190 104"/></g><g stroke-width="3.2"><path style="--i:0.050" pathLength="1" d="M86 203L79 228"/><path style="--i:0.100" pathLength="1" d="M130 211L130 234"/><path style="--i:0.150" pathLength="1" d="M174 203L181 228"/></g><g stroke-width="2"><path style="--i:0.200" pathLength="1" d="M68 98C68 108 98 113 130 113C162 113 192 108 192 98"/><path style="--i:0.250" pathLength="1" d="M68 98C68 92 96 88 130 88C164 88 192 92 192 98"/><path style="--i:0.300" pathLength="1" d="M76 95C90 72 170 72 184 95"/><path style="--i:0.350" pathLength="1" d="M120 78C119 66 141 66 140 78"/><path style="--i:0.400" pathLength="1" d="M59 99C50 24 210 24 201 99"/><path style="--i:0.450" pathLength="1" d="M57.8 100.6C58.4 100.1 60 97.6 61.3 97.4C62.6 97.2 64.8 98.2 65.6 99.3C66.4 100.4 66.8 102.9 66.2 104C65.7 105.2 63.6 106.4 62.3 106.5C60.9 106.5 58.8 105.5 58.1 104.4C57.3 103.3 58 100.4 58 99.6"/><path style="--i:0.500" pathLength="1" d="M202.1 100.3C202 101.1 202.2 103.9 201.4 104.9C200.6 105.9 198.4 106.6 197.1 106.3C195.8 106 194.2 104.3 193.8 103.1C193.4 101.8 193.8 99.7 194.8 98.8C195.7 97.9 198.1 97.4 199.3 97.8C200.6 98.2 201.8 100.5 202.3 101.1"/></g><g stroke-width="1.4"><path style="--i:0.550" pathLength="1" d="M51 146C78 160 182 160 209 146"/><path style="--i:0.600" pathLength="1" d="M60 240C100 236 160 230 200 226"/><path style="--i:0.650" pathLength="1" d="M62 228C104 230 158 236 198 242"/><path style="--i:0.700" pathLength="1" d="M110 232C100 224 104 216 108 211C108 217 111 219 113 218C112 214 114 210 118 207C117 214 124 220 120 233"/><path style="--i:0.750" pathLength="1" d="M140 233C136 226 140 220 144 214C144 219 147 222 150 221C150 225 152 228 148 234"/></g><g stroke-width="1.2"><path style="--i:0.800" pathLength="1" d="M110 70C104 62 114 56 108 48"/><path style="--i:0.850" pathLength="1" d="M152 70C146 62 156 56 150 48"/><path style="--i:0.900" pathLength="1" d="M60 146C59 132 64 120 72 113"/><path style="--i:0.950" pathLength="1" d="M64 160C65 166 67 170 70 174"/></g></svg></div>
 </div>
 </section>
 
 <!-- 4 · about: what the kitchen is for, and who supplies it -->
 <section class="page about" id="about" aria-labelledby="aboutTitle">
+<img class="art art--marula-fruit" src="assets/raster/marula-fruit.webp" width="529" height="560" alt="" aria-hidden="true" loading="lazy" decoding="async">
+<img class="art art--basket" src="assets/raster/basket.webp" width="560" height="369" alt="" aria-hidden="true" loading="lazy" decoding="async">
 <div class="wrap page-body about-body">
 <div class="mission">
 <p class="eyebrow" data-en="Our mission">我們的使命</p>

@@ -19,7 +19,8 @@ const english=[
  ['Maize drink','Lightly fermented, served cold.'],
  ['Marula fruit wine','Traditional marula wine, lightly tart.']
 ]
-const glass='<svg viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h14l-1 9a6 6 0 0 1-12 0zM12 17v11M7 30h10"/></svg>'
+// photos: 0–3.jpg are the dishes, 4.jpg is the hero, so the drinks use 5.jpg and 6.jpg
+const photo=i=>`${i<dishCount?i:i+1}.jpg`
 const copy={
  'nav a:nth-child(1)':'Menu','nav a:nth-child(2)':'Pairings','nav a:nth-child(3)':'Visit','#bagLabel':'Bag',
  '#langLegend':'Language','#curLegend':'Currency',
@@ -105,13 +106,13 @@ function render(){
   $('#checkout').ariaLabel=`${t('查看點餐袋','View bag')}，${count}，${money(sum())}`
   $('#pair').disabled=quantities[0]>=99||quantities[2]>=99
   $('#dishes').innerHTML=food.slice(0,dishCount).map(([name,en,desc,price],i)=>`
-    <article><div class="photo"><img src="${i}.jpg" alt="${nameOf(i)}" loading="lazy"></div><div class="dish">
+    <article><div class="photo"><img src="${photo(i)}" alt="${nameOf(i)}" loading="lazy"></div><div class="dish">
     <span class="meta">${['I','II','III','IV'][i]} · ${t(...tags[i])}</span>
     <div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div><div class="local" lang="ss">${en}</div>
     <p>${t(desc,english[i][1])}</p><div class="order">${controls(i)}</div></div></article>`).join('')
   $('#drinks').innerHTML=`<p class="drinks-head"><strong><span>Boissons</span> ${t('飲品','Drinks')}</strong><small>${t('禁止酒駕 · 飲酒過量，有害健康','No drink-driving · 18+ only')}</small></p>`+
     food.slice(dishCount).map(([name,en,desc],k)=>{const i=dishCount+k;return `
-    <div class="drink"><div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div>
+    <div class="drink"><div class="photo"><img src="${photo(i)}" alt="${nameOf(i)}" loading="lazy"></div><div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div>
     <p class="drink-sub"><span class="tag">${t(...tags[i])}</span> · <span lang="ss">${en}</span> · ${t(desc,english[i][1])}</p>
     <div class="order">${controls(i)}</div></div>`}).join('')
 }
@@ -119,7 +120,7 @@ function review(done=false){
   confirmed=done
   $('#sheetTitle').textContent=done?t('我的點餐單','Order summary'):t('點餐袋','Your bag')
   const lines=food.map(([name,,,price],i)=>quantities[i]?`
-    <div class="line">${i<dishCount?`<img src="${i}.jpg" alt="">`:`<span class="glass">${glass}</span>`}<div>${nameOf(i)}<br><small>${money(unit(i)*quantities[i])}</small></div>
+    <div class="line"><img src="${photo(i)}" alt=""><div>${nameOf(i)}<br><small>${money(unit(i)*quantities[i])}</small></div>
     ${done?'<span class="times">× '+quantities[i]+'</span>':controls(i)}</div>`:'').join('')
   $('#lines').innerHTML=lines?`${done?'<div class="receipt">'+lines+'</div>':lines}<div class="total">${t('合計','Total')}<strong>${money(sum())}</strong></div>
     <p>${done?t('請向店員出示此單。尚未送出訂單或付款。','Show this to staff. No order or payment has been sent.'):t('確認後可出示點餐單，不會自動傳送或扣款。','Review your order before showing it to staff. No payment will be taken.')}</p>

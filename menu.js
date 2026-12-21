@@ -88,7 +88,7 @@ for(const input of document.querySelectorAll('[name=language],[name=currency]'))
 function controls(i){
   const n=quantities[i], name=nameOf(i)
   return n ? `<div class="qty"><button data-index="${i}" data-step="-1" aria-label="${t('減少','Remove ')}${name}">−</button><span>${n}</span><button data-index="${i}" data-step="1" aria-label="${t('增加','Add ')}${name}" ${n===99?'disabled':''}>＋</button></div>`
-    : `<button class="add" data-index="${i}" data-step="1" aria-label="${t('加入','Add ')}${name}">${t('＋ 加入點餐袋','＋ Add to bag')}</button>`
+    : `<button class="add" data-index="${i}" data-step="1" aria-label="${t('加入','Add ')}${name}">${t('加入點餐袋','Add to bag')}</button>`
 }
 function render(){
   const count=quantities.reduce((a,b)=>a+b,0)
@@ -99,9 +99,10 @@ function render(){
   $('#checkout').ariaLabel=`${t('查看點餐袋','View bag')}，${count}，${money(sum())}`
   $('#pair').disabled=quantities[0]>=99||quantities[2]>=99
   $('#dishes').innerHTML=food.map(([name,en,desc,price],i)=>`
-    <article><div class="photo"><img src="${i}.jpg" alt="${nameOf(i)}" loading="lazy"><span class="tag">${t(...tags[i])}</span></div>
+    <article><div class="photo"><img src="${i}.jpg" alt="${nameOf(i)}" loading="lazy"></div><div class="dish">
+    <span class="meta">${['I','II','III','IV'][i]} · ${t(...tags[i])}</span>
     <div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div><div class="local" lang="ss">${en}</div>
-    <p>${t(desc,english[i][1])}</p><div class="order">${controls(i)}</div></article>`).join('')
+    <p>${t(desc,english[i][1])}</p><div class="order">${controls(i)}</div></div></article>`).join('')
 }
 function review(done=false){
   confirmed=done

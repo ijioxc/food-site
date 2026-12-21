@@ -55,7 +55,11 @@ function sync(){
   for(const [el,html] of zh)el.innerHTML=t(html,el.dataset.en)
   for(const [el,label] of zhLabel)el.setAttribute('aria-label',t(label,el.dataset.enLabel))
   for(const [el,title] of zhTitle)el.title=t(title,el.dataset.enTitle)
-  $('#lang').ariaLabel=t('切換成英文','Switch to Chinese')
+  const here=sz()?'SZ':'TW'
+  $('#regionName').textContent=sz()?'Eswatini':t('台灣','Taiwan')
+  $('#regionCur').textContent=sz()?'E':'NT$'
+  $('#region').setAttribute('aria-label',t('地區、語言與幣別：','Region, language and currency: ')+(sz()?t('史瓦帝尼 · 英文 · 里蘭吉尼','Eswatini · English · lilangeni'):t('台灣 · 中文 · 新台幣','Taiwan · Chinese · NT$')))
+  for(const b of $$('.region-opt[data-region]'))if(b.dataset.region!=='auto')b.setAttribute('aria-pressed',b.dataset.region===here)
   $('#rate').innerHTML=t('示意價格','Sample prices')+(!sz()?' · 1 SZL ≈ '+fx.rate.toFixed(4)+' TWD · '+fx.date+' · <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a>':'')
   $('#pairPrice').textContent=money(unit(0)+unit(2))
   render()
@@ -66,8 +70,8 @@ function valid(x){
 }
 try{
   const prefs=JSON.parse(localStorage.getItem(prefsKey)||'{}')
-  if(prefs.lang==='zh-Hant')lang.value='zh-Hant'
-  if(prefs.currency==='TWD')currency.value='TWD'
+  // language and currency now move together; an older saved choice of either one picks Taiwan
+  if(prefs.lang==='zh-Hant'||prefs.currency==='TWD'){lang.value='zh-Hant';currency.value='TWD'}
   const cached=JSON.parse(localStorage.getItem('likholele:fx:2'))
   if(valid(cached))fx=cached
 }catch{}
@@ -85,8 +89,26 @@ function savePrefs(){
   try{localStorage.setItem(prefsKey,JSON.stringify({lang:lang.value,currency:currency.value}))}catch{}
   sync();refresh()
 }
-for(const input of $$('[name=currency]'))input.onchange=savePrefs
-$('#lang').onclick=()=>{lang.value=lang.value==='en'?'zh-Hant':'en';savePrefs()}
+// the region bubble: Eswatini = English + lilangeni, Taiwan = Chinese + NT$
+{
+  const btn=$('#region'),pop=$('#regionPop'),regions={SZ:['en','SZL'],TW:['zh-Hant','TWD']}
+  // "my location" reads the time zone and browser languages; it never asks for GPS
+  const guess=()=>{
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''
+    const langs=navigator.languages||[navigator.language||'']
+    return tz==='Asia/Taipei'||langs.some(l=>/^zh-(TW|Hant)/i.test(l))?'TW':'SZ'
+  }
+  const open=yes=>{pop.hidden=!yes;btn.setAttribute('aria-expanded',yes)}
+  btn.onclick=()=>open(pop.hidden)
+  pop.onclick=e=>{
+    const b=e.target.closest('[data-region]');if(!b)return
+    const [l,c]=regions[b.dataset.region==='auto'?guess():b.dataset.region]
+    lang.value=l;currency.value=c;savePrefs()
+    open(false);btn.focus()
+  }
+  document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.region'))open(false)})
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){open(false);btn.focus()}})
+}
 function controls(i){
   const n=quantities[i], name=nameOf(i)
   return n ? `<div class="qty"><button data-index="${i}" data-step="-1" aria-label="${t('減少','Remove ')}${name}">−</button><span>${n}</span><button data-index="${i}" data-step="1" aria-label="${t('增加','Add ')}${name}" ${n===99?'disabled':''}>＋</button></div>`

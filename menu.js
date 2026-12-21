@@ -1,19 +1,25 @@
-const food=[['白玉米粥','Liphalishi','玉米粉加水慢煮，攪到細緻滑順。味道清淡，適合搭配烤肉。',80],['玉米燉豆','Umncushu','玉米粒和豆子一起燉到湯汁濃稠，每一口都嚐得到穀物的甜味。',150],['炭烤雞','Chicken Dust','雞肉在炭火上烤出焦香，外皮微脆，撕開後還留著肉汁。',220],['玉米麵包','Sikhwa Sembila','趁熱撕開，鬆軟的麵包帶著淡淡玉米香，適合沾著燉豆的湯汁吃。',90]]
+const food=[['白玉米粥','Liphalishi','玉米粉加水慢煮，攪到細緻滑順。味道清淡，適合搭配烤肉。',80],['玉米燉豆','Umncushu','玉米粒和豆子一起燉到湯汁濃稠，每一口都嚐得到穀物的甜味。',150],['炭烤雞','Chicken Dust','雞肉在炭火上烤出焦香，外皮微脆，撕開後還留著肉汁。',220],['玉米麵包','Sikhwa Sembila','趁熱撕開，鬆軟的麵包帶著淡淡玉米香，適合沾著燉豆的湯汁吃。',90],
+ ['玉米酸飲','Emahewu','玉米粥輕微發酵，微酸冰涼。',60],['馬魯拉果酒','Buganu','馬魯拉果釀的傳統果酒，果香帶微酸。',180]]
+const dishCount=4
 const $ = selector => document.querySelector(selector)
 const sheet = $('dialog')
 const storageKey = 'likholele:bag:1'
 let quantities = food.map(()=>0)
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey))
-  if (Array.isArray(saved) && saved.length===food.length && saved.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=99)) quantities=saved
+  // bags saved before the drinks were added hold four dishes: keep them and start the drinks at zero
+  if (Array.isArray(saved) && saved.length<=food.length && saved.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=99)) quantities=food.map((_,i)=>saved[i]||0)
 } catch {}
-const tags=[['主食','Staple'],['適合分食','For sharing'],['炭火現烤','Charcoal-grilled'],['沾湯汁','For dipping']]
+const tags=[['主食','Staple'],['適合分食','For sharing'],['炭火現烤','Charcoal-grilled'],['沾湯汁','For dipping'],['無酒精','Alcohol-free'],['水果酒','Fruit wine']]
 const english=[
  ['Maize porridge','Finely ground maize simmered until silky smooth. Its mild flavour pairs well with grilled meat.'],
  ['Samp and beans','Maize and beans simmer together until the broth thickens and the grain tastes sweet.'],
  ['Charcoal chicken','Flame-grilled chicken with crisp, smoky skin and juicy meat.'],
- ['Maize bread','Tear this tender bread while warm and use it to soak up the bean broth.']
+ ['Maize bread','Tear this tender bread while warm and use it to soak up the bean broth.'],
+ ['Maize drink','Lightly fermented, served cold.'],
+ ['Marula fruit wine','Traditional marula wine, lightly tart.']
 ]
+const glass='<svg viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h14l-1 9a6 6 0 0 1-12 0zM12 17v11M7 30h10"/></svg>'
 const copy={
  'nav a:nth-child(1)':'Menu','nav a:nth-child(2)':'Pairings','nav a:nth-child(3)':'Visit','#bagLabel':'Bag',
  '#langLegend':'Language','#curLegend':'Currency',
@@ -98,17 +104,22 @@ function render(){
   $('#checkoutTotal').textContent=money(sum())
   $('#checkout').ariaLabel=`${t('查看點餐袋','View bag')}，${count}，${money(sum())}`
   $('#pair').disabled=quantities[0]>=99||quantities[2]>=99
-  $('#dishes').innerHTML=food.map(([name,en,desc,price],i)=>`
+  $('#dishes').innerHTML=food.slice(0,dishCount).map(([name,en,desc,price],i)=>`
     <article><div class="photo"><img src="${i}.jpg" alt="${nameOf(i)}" loading="lazy"></div><div class="dish">
     <span class="meta">${['I','II','III','IV'][i]} · ${t(...tags[i])}</span>
     <div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div><div class="local" lang="ss">${en}</div>
     <p>${t(desc,english[i][1])}</p><div class="order">${controls(i)}</div></div></article>`).join('')
+  $('#drinks').innerHTML=`<p class="drinks-head"><strong><span>Boissons</span> ${t('飲品','Drinks')}</strong><small>${t('禁止酒駕 · 飲酒過量，有害健康','No drink-driving · 18+ only')}</small></p>`+
+    food.slice(dishCount).map(([name,en,desc],k)=>{const i=dishCount+k;return `
+    <div class="drink"><div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div>
+    <p class="drink-sub"><span class="tag">${t(...tags[i])}</span> · <span lang="ss">${en}</span> · ${t(desc,english[i][1])}</p>
+    <div class="order">${controls(i)}</div></div>`}).join('')
 }
 function review(done=false){
   confirmed=done
   $('#sheetTitle').textContent=done?t('我的點餐單','Order summary'):t('點餐袋','Your bag')
   const lines=food.map(([name,,,price],i)=>quantities[i]?`
-    <div class="line"><img src="${i}.jpg" alt=""><div>${nameOf(i)}<br><small>${money(unit(i)*quantities[i])}</small></div>
+    <div class="line">${i<dishCount?`<img src="${i}.jpg" alt="">`:`<span class="glass">${glass}</span>`}<div>${nameOf(i)}<br><small>${money(unit(i)*quantities[i])}</small></div>
     ${done?'<span class="times">× '+quantities[i]+'</span>':controls(i)}</div>`:'').join('')
   $('#lines').innerHTML=lines?`${done?'<div class="receipt">'+lines+'</div>':lines}<div class="total">${t('合計','Total')}<strong>${money(sum())}</strong></div>
     <p>${done?t('請向店員出示此單。尚未送出訂單或付款。','Show this to staff. No order or payment has been sent.'):t('確認後可出示點餐單，不會自動傳送或扣款。','Review your order before showing it to staff. No payment will be taken.')}</p>
@@ -129,7 +140,7 @@ document.addEventListener('click',e=>{
   if(index!==undefined){
     quantities[index]=Math.max(0,Math.min(99,quantities[index]+Number(step)))
     update()
-    const root=sheet.open?sheet:$('#dishes')
+    const root=sheet.open?sheet:$('#menu')
     const target=root.querySelector(`[data-index="${index}"][data-step="${step}"]`)||root.querySelector(`[data-index="${index}"]`)||root.querySelector('button')
     target?.focus({preventScroll:true})
   }else if(button.id==='pair'){

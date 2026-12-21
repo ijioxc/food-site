@@ -125,7 +125,7 @@ function render(){
   $('#pair').disabled=quantities[0]>=99||quantities[2]>=99
   // a text-first list: arch photo, then a small tag, the name and price on one line, the local name, a line or two, and the add button
   $('#dishes').innerHTML=food.slice(0,dishCount).map(([,local,desc],i)=>`
-    <article class="dish"><div class="photo" data-photo="${i}"><img src="${photo(i)}" alt="${nameOf(i)}"></div>
+    <article class="dish">${i===2?'<img class="chilli" src="assets/raster/chilli.webp" width="225" height="300" alt="" aria-hidden="true">':''}<div class="photo" data-photo="${i}"><img src="${photo(i)}" alt="${nameOf(i)}"></div>
     <div class="dish-text"><span class="tag">${t(...tags[i])}</span>
     <div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div>
     <span class="local" lang="ss">${local}</span>
@@ -144,7 +144,7 @@ function review(done=false){
   const lines=food.map((_,i)=>quantities[i]?`
     <div class="line"><img src="${photo(i)}" alt=""><div>${nameOf(i)}<br><small>${money(unit(i)*quantities[i])}</small></div>
     ${done?'<span class="times">× '+quantities[i]+'</span>':controls(i)}</div>`:'').join('')
-  $('#lines').innerHTML=lines?`${done?'<div class="receipt">'+lines+'</div>':lines}<div class="total">${t('合計','Total')}<strong>${money(sum())}</strong></div>
+  $('#lines').innerHTML=lines?`${done?'<img class="swallowtail" src="assets/raster/citrus-swallowtail.webp" width="560" height="361" alt="" aria-hidden="true"><div class="receipt">'+lines+'</div>':lines}<div class="total">${t('合計','Total')}<strong>${money(sum())}</strong></div>
     <p>${done?t('請向店員出示此單。尚未送出訂單或付款。','Show this to staff. No order or payment has been sent.'):t('確認後可出示點餐單，不會自動傳送或扣款。','Review your order before showing it to staff. No payment will be taken.')}</p>
     <button class="confirm" data-action="${done?'edit':'finish'}">${done?t('修改餐點','Edit order'):t('確認並顯示點餐單','Show order summary')}</button>`
     :`<p>${t('還沒選餐，從菜單挑一道吧。','Your bag is empty. Choose a dish to get started.')}</p><button class="confirm" data-action="browse">${t('前往菜單','Browse menu')}</button>`
@@ -498,7 +498,7 @@ refresh()
 
 // Line illustrations draw themselves in, and the engraved pieces rise in, the first time their page comes into view
 {
-  const art=document.querySelectorAll('.deco.draw,.art')
+  const art=document.querySelectorAll('.deco.draw,.deco.pic,.art')
   if(!('IntersectionObserver' in window))art.forEach(el=>el.classList.add('on'))
   else{
     const seen=new IntersectionObserver(list=>{
@@ -506,4 +506,97 @@ refresh()
     },{threshold:.35})
     art.forEach(el=>seen.observe(el))
   }
+}
+
+// ---------- the butterfly: rests on one thing per page, flies ahead when the page changes, and circles a dish when it is added ----------
+// it lives in document coordinates, so at rest it simply scrolls with its page
+{
+  const el=$('#flyer'),body=el.firstElementChild
+  // [what it sits on, how far across, how far down, narrowest screen for it]; the first one visible at this screen size is used
+  const perches={
+    home:[['.art--gloriosa',.74,.05],['#mark',.8,.22]],
+    menu:[['.drinks-box',.14,0,861],['#menuTitle',1.22,1]],
+    guide:[['.deco--pot',.14,.36]],
+    about:[['.art--basket',.72,.1],['.mission .eyebrow',.86,1.1]],
+    visit:[['.deco--aloe',.98,.42]]
+  }
+  let x=0,y=0,raf=0,page='',shown=false
+  const size=()=>el.offsetWidth
+  const keep=v=>Math.max(size()*.5,Math.min(document.documentElement.clientWidth-size()*.8,v))
+  const spot=(r,fx,fy)=>[keep(r.left+scrollX+r.width*fx),r.top+scrollY+r.height*fy]
+  function perch(){
+    for(const [sel,fx,fy,min=0] of perches[page]||[]){
+      if(innerWidth<min)continue
+      const r=$(sel)?.getBoundingClientRect()
+      if(r?.width)return spot(r,fx,fy)
+    }
+    return null
+  }
+  const put=()=>{el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}
+  function rest(){
+    cancelAnimationFrame(raf);raf=0
+    const p=perch();if(!p)return
+    ;[x,y]=p;put();el.dataset.pose='rest';body.style.transform=''
+  }
+  // follow a path (k from 0 to 1 gives a point) for ms, then go on to the next leg
+  function follow(path,ms,pose,next){
+    cancelAnimationFrame(raf)
+    const t0=performance.now()
+    el.dataset.pose=pose
+    const step=now=>{
+      const k=Math.max(0,Math.min(1,(now-t0)/ms)),e=k<.5?2*k*k:1-(-2*k+2)**2/2
+      const [nx,ny]=path(pose==='circle'?k:e),dx=nx-x,dy=ny-y
+      // a butterfly never flies straight: it bobs, less near both ends
+      const bob=Math.sin(now/95)*size()*.13*Math.sin(k*Math.PI)
+      x=nx;y=ny
+      el.style.transform=`translate(${x.toFixed(1)}px,${(y+bob).toFixed(1)}px)`
+      const flap=.68+.32*Math.cos(now/38)
+      if(pose==='circle'){
+        if(dx||dy)body.style.transform=`rotate(${Math.atan2(dy,dx).toFixed(2)}rad) scaleY(${flap.toFixed(2)})`
+      }else body.style.transform=`scaleX(${goingLeft?-1:1}) rotate(-8deg) scaleY(${flap.toFixed(2)})`
+      if(k<1)raf=requestAnimationFrame(step);else next()
+    }
+    raf=requestAnimationFrame(step)
+  }
+  let goingLeft=false
+  function travel(target,next){
+    const [ax,ay]=[x,y],[bx,by]=target,d=Math.hypot(bx-ax,by-ay)
+    if(d<4)return next()
+    goingLeft=bx<ax
+    // swing out to one side, and come down onto the spot from above
+    const side=keep((ax+bx)/2+(goingLeft?1:-1)*Math.min(180,innerWidth*.16))
+    const over=by-Math.min(150,d*.35)
+    const path=k=>{const u=1-k;return [u**3*ax+3*u*u*k*side+3*u*k*k*bx+k**3*bx,u**3*ay+3*u*u*k*(ay+(by-ay)*.4)+3*u*k*k*over+k**3*by]}
+    follow(path,Math.max(700,Math.min(2100,d*1.7)),'travel',next)
+  }
+  const home=()=>{const p=perch();if(p)travel(p,rest)}
+  function show(){
+    if(shown)return
+    shown=true;el.classList.add('on')
+    if(calm.matches||page!=='home')return rest()
+    // first arrival: in from beyond the top left corner
+    x=-size();y=scrollY+innerHeight*.12;put();home()
+  }
+  function turn(){
+    const now=document.documentElement.dataset.page
+    if(!now||now===page){if(shown&&!raf)rest();return}
+    page=now
+    if(!shown)return
+    calm.matches?rest():home()
+  }
+  new MutationObserver(turn).observe(document.documentElement,{attributes:true,attributeFilter:['data-page','lang']})
+  addEventListener('resize',()=>{if(shown)rest()})
+  document.fonts?.ready.then(()=>{if(shown&&!raf)rest()})
+  // a dish is added: over to its photo, once around it, and back. Read the photo before the menu is redrawn
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('#menu [data-step="1"]')
+    if(!b||!shown||calm.matches)return
+    const r=$(`[data-photo="${b.dataset.index}"]`)?.getBoundingClientRect();if(!r?.width)return
+    const [cx,cy]=[r.left+scrollX+r.width/2,r.top+scrollY+r.height/2],rad=Math.max(r.width,r.height)*.56
+    const a0=Math.atan2(y-cy,x-cx)
+    const ring=k=>{const a=a0+k*Math.PI*2;return [keep(cx+Math.cos(a)*rad),cy+Math.sin(a)*rad]}
+    travel(ring(0),()=>follow(ring,1300,'circle',home))
+  },true)
+  page=document.documentElement.dataset.page||''
+  setTimeout(()=>{page=document.documentElement.dataset.page||'home';show()},calm.matches?0:1500)
 }

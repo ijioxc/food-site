@@ -71,3 +71,20 @@ article img{grid-row:1/5;height:100%;min-height:185px;margin:0}h3{font-size:22px
 dialog{padding:20px}.line{gap:9px}.line img{width:44px;height:54px}#checkout{bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 @media(max-width:385px){article{grid-template-columns:32% 1fr;column-gap:12px}small{font-size:12px}.line img{display:none}}
+.prefs{display:flex;gap:6px;margin-right:16px}
+select{font:600 14px system-ui;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;padding:0 8px;height:42px;cursor:pointer}
+#rate{font-size:14px;color:var(--muted);margin:-10px 0 24px}
+#rate a{text-decoration:underline;text-underline-offset:3px}
+.order{flex-wrap:wrap;gap:6px}
+html:lang(en) .hero p{max-width:490px;width:50%}
+html:lang(en) h1{letter-spacing:-.035em}
+@media(max-width:1020px){nav{display:none}.prefs{margin-left:auto}}
+@media(max-width:720px){
+.bar{width:94%}.prefs{gap:4px;margin-right:6px}select{font-size:13px;padding:0 3px;height:38px}
+#bagLabel{display:none}.bag{padding:8px;gap:5px}.brand{font-size:22px}.brand svg{width:24px}
+html:lang(en) .hero p{width:100%}
+.heading{flex-wrap:wrap;gap:6px}
+html:lang(en) .more{margin-left:10px;font-size:14px}
+html:lang(en) .primary{padding:10px 14px}
+}
+@media(max-width:385px){.brand svg{display:none}.brand{font-size:19px}.bag svg{width:16px}.bag{padding:6px}.prefs{margin-right:4px}}

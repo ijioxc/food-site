@@ -11,7 +11,7 @@
 <header><div class="wrap bar">
 <a class="brand" href="#home"><svg viewBox="0 0 46 40" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5"><path d="M23 1v8M6 8l6 6M40 8l-6 6M13 3l3 7M33 3l-3 7M1 17l8 3M45 17l-8 3"/></g><path fill="currentColor" d="M12 23a11 11 0 0122 0zM2 26h42l-5 5H7zm9 8h24l-6 5H17z"/></svg>Likholele</a>
 <nav><a href="#menu">料理菜單</a><a href="#guide">初次品嚐</a></nav>
-<button class="bag" data-open><svg width="20" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M4 7h16l1 15H3zM8 10V6a4 4 0 018 0v4"/></svg>點餐袋 <span id="count">0</span></button>
+<div class="prefs"><select id="language" aria-label="語言 / Language"><option value="zh-Hant">繁中</option><option value="en">English</option></select><select id="currency" aria-label="幣別 / Currency"><option>TWD</option><option>SZL</option></select></div><button class="bag" data-open><svg width="20" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M4 7h16l1 15H3zM8 10V6a4 4 0 018 0v4"/></svg><span id="bagLabel">點餐袋</span> <span id="count">0</span></button>
 </div></header>
 <main>
 <div class="hero">
@@ -23,7 +23,7 @@
 </div></div>
 <section class="wrap" id="menu">
 <div class="heading"><div><div class="label">THE MENU</div><h2>四道家常料理</h2></div><small>示意價格 · 新台幣</small></div>
-<div id="dishes"></div>
+<div id="rate" hidden></div><div id="dishes"></div>
 </section>
 <section id="guide"><div class="wrap">
 <div class="label">FIRST TIME?</div><h2>第一次吃怎麼搭？</h2>

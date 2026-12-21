@@ -139,3 +139,31 @@ document.addEventListener('click',e=>{
 })
 sync()
 refresh()
+
+// Mouse wheel moves one page at a time: home → menu → guide.
+// A page taller than the screen scrolls normally until its edge, then the next wheel step changes page.
+const pageWheel=matchMedia('(hover:hover) and (pointer:fine)')
+const calm=matchMedia('(prefers-reduced-motion:reduce)')
+let wheelLock=0
+addEventListener('wheel',e=>{
+  if(!pageWheel.matches||e.ctrlKey||sheet.open||e.target.closest?.('#prefs'))return
+  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
+  if(Date.now()<wheelLock){e.preventDefault();return}
+  const head=$('header').offsetHeight,view=innerHeight-head,y=scrollY
+  const max=document.documentElement.scrollHeight-innerHeight
+  const tops=[...document.querySelectorAll('.hero,.menu,#guide')].map(p=>Math.min(max,Math.round(p.getBoundingClientRect().top+y-head)))
+  let cur=0
+  tops.forEach((t,i)=>{if(t<=y+2)cur=i})
+  let target
+  if(e.deltaY>0){
+    const last=cur===tops.length-1?max:tops[cur+1]-view
+    if(y<last-2||cur===tops.length-1)return
+    target=tops[cur+1]
+  }else{
+    if(y>tops[cur]+2||cur===0)return
+    target=tops[cur-1]
+  }
+  e.preventDefault()
+  wheelLock=Date.now()+(calm.matches?250:750)
+  scrollTo({top:target,behavior:calm.matches?'instant':'smooth'})
+},{passive:false})

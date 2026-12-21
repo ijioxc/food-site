@@ -14,19 +14,26 @@ const english=[
  ['Maize bread','Tear this tender bread while warm and use it to soak up the bean broth.']
 ]
 const copy={
- 'nav a:first-child':'Menu','nav a:last-child':'First visit','#bagLabel':'Bag',
+ 'nav a:nth-child(1)':'Menu','nav a:nth-child(2)':'Pairings','nav a:nth-child(3)':'Visit','#bagLabel':'Bag',
+ '#langLegend':'Language','#curLegend':'Currency',
+ 'label:has([value=TWD]) span':'TWD','label:has([value=SZL]) span':'SZL',
+ '#address':'Bhunu Mall, Manzini, Eswatini','#footAddress':'Bhunu Mall, Manzini, Eswatini','#mapLink':'View on map','#footTag':'A taste of Eswatini',
  'h1':'A taste of Eswatini','.hero p':'Maize is a staple in Eswatini, in southern Africa. Start with smooth maize porridge and smoky grilled chicken.',
- '.primary':'Order now','.more':'What goes together?', '#menu h2':'Four local dishes',
- '#guide h2':'What goes together?', '.steps div:first-child h3':'Porridge and chicken',
- '.steps div:first-child p':'Follow a bite of crisp chicken skin with a spoonful of warm porridge. The mild maize brings out the smoky flavour.',
- '.steps div:nth-child(2) h3':'Share the samp and beans',
- '.steps div:nth-child(2) p':'Pass a bowl around the table. The beans soften as they cook, while the maize keeps a little bite.',
- '.steps div:last-child h3':'Finish with maize bread',
- '.steps div:last-child p':'Tear off a warm piece of bread and soak up the last of the rich bean broth.',
- 'footer a':'Back to top'
+ '.primary':'Start your order','.more':'What goes together?', '#menu h2':'Four local dishes',
+ '#guide h2':'What goes together?', '.steps li:nth-child(1) h3':'Porridge and chicken',
+ '.steps li:nth-child(1) p':'Follow a bite of crisp chicken skin with a spoonful of warm porridge. The mild maize brings out the smoky flavour.',
+ '.steps li:nth-child(2) h3':'Share the samp and beans',
+ '.steps li:nth-child(2) p':'Pass a bowl around the table. The beans soften as they cook, while the maize keeps a little bite.',
+ '.steps li:nth-child(3) h3':'Finish with maize bread',
+ '.steps li:nth-child(3) p':'Tear off a warm piece of bread and soak up the last of the rich bean broth.',
+ '#toTop':'Back to top'
 }
 const original=Object.fromEntries(Object.keys(copy).map(k=>[k,$(k).innerHTML]))
-const lang=$('#language'),currency=$('#currency')
+const radio=name=>({
+  get value(){return document.querySelector(`[name=${name}]:checked`).value},
+  set value(v){document.querySelector(`[name=${name}][value="${v}"]`).checked=true}
+})
+const lang=radio('language'),currency=radio('currency')
 let fx={rate:0.53546,date:'2026-12-21'}
 const t=(zh,en)=>lang.value==='en'?en:zh
 const sz=()=>currency.value==='SZL'
@@ -39,7 +46,9 @@ function sync(){
   document.documentElement.lang=lang.value
   document.title=t('Likholele｜史瓦帝尼餐桌','Likholele | A taste of Eswatini')
   for(const k in copy)$(k).innerHTML=t(original[k],copy[k])
-  $('footer').firstChild.nodeValue=t('Likholele　·　史瓦帝尼餐桌','Likholele · Eswatini')
+  $('#prefsLabel').textContent=t('繁中','EN')+' '+currency.value
+  $('.prefs-toggle').ariaLabel=t('語言與幣別','Language and currency')+'：'+$('#prefsLabel').textContent
+  $('.hero-photo img').alt=t('把玉米粉撒進炭火上的大鍋','Maize meal poured into a pot over a fire')
   $('#close').ariaLabel=t('關閉','Close')
   $('.bag').ariaLabel=t('開啟點餐袋','Open bag')
   $('#menu small').textContent=t('示意價格','Sample prices')+' · '+currency.value
@@ -69,7 +78,7 @@ async function refresh(){
     if(!sheet.open){fx=next;sync()}
   }catch{}
 }
-for(const select of [lang,currency])select.onchange=()=>{
+for(const input of document.querySelectorAll('#prefs input'))input.onchange=()=>{
   try{localStorage.setItem('likholele:prefs',JSON.stringify({lang:lang.value,currency:currency.value}))}catch{}
   sync();refresh()
 }
@@ -82,19 +91,22 @@ function render(){
   const count=quantities.reduce((a,b)=>a+b,0)
   $('#count').textContent=count
   $('#checkout').hidden=!count
-  $('#checkout').textContent=`${t('查看點餐袋','View bag')} (${count}) · ${money(sum())}`
+  $('#checkoutCount').textContent=`${t('查看點餐袋','View bag')} · ${count} ${t('份','item'+(count===1?'':'s'))}`
+  $('#checkoutTotal').textContent=money(sum())
+  $('#checkout').ariaLabel=`${t('查看點餐袋','View bag')}，${count}，${money(sum())}`
   $('#pair').disabled=quantities[0]>=99||quantities[2]>=99
   $('#dishes').innerHTML=food.map(([name,en,desc,price],i)=>`
-    <article><img src="${i}.jpg" alt="${nameOf(i)}"><h3>${nameOf(i)}</h3><em lang="en">${en}</em>
-    <p>${t(desc,english[i][1])}</p><div class="order"><strong>${money(unit(i))}</strong>${controls(i)}</div></article>`).join('')
+    <article><div class="photo"><img src="${i}.jpg" alt="${nameOf(i)}" loading="lazy"><span class="price">${money(unit(i))}</span></div>
+    <h3>${nameOf(i)}</h3><div class="local" lang="ss">${en}</div>
+    <p>${t(desc,english[i][1])}</p><div class="order">${controls(i)}</div></article>`).join('')
 }
 function review(done=false){
   confirmed=done
   $('#sheetTitle').textContent=done?t('我的點餐單','Order summary'):t('點餐袋','Your bag')
   const lines=food.map(([name,,,price],i)=>quantities[i]?`
     <div class="line"><img src="${i}.jpg" alt=""><div>${nameOf(i)}<br><small>${money(unit(i)*quantities[i])}</small></div>
-    ${done?'× '+quantities[i]:controls(i)}</div>`:'').join('')
-  $('#lines').innerHTML=lines?`${lines}<div class="total">${t('合計','Total')}<strong>${money(sum())}</strong></div>
+    ${done?'<span class="times">× '+quantities[i]+'</span>':controls(i)}</div>`:'').join('')
+  $('#lines').innerHTML=lines?`${done?'<div class="receipt">'+lines+'</div>':lines}<div class="total">${t('合計','Total')}<strong>${money(sum())}</strong></div>
     <p>${done?t('請向店員出示此單。尚未送出訂單或付款。','Show this to staff. No order or payment has been sent.'):t('確認後可出示點餐單，不會自動傳送或扣款。','Review your order before showing it to staff. No payment will be taken.')}</p>
     <button class="confirm" data-action="${done?'edit':'finish'}">${done?t('修改餐點','Edit order'):t('確認並顯示點餐單','Show order summary')}</button>`
     :`<p>${t('還沒選餐，從四道家常料理中挑一道吧。','Your bag is empty. Choose a dish to get started.')}</p><button class="confirm" data-action="browse">${t('前往菜單','Browse menu')}</button>`
@@ -104,7 +116,7 @@ function update(){
   try{localStorage.setItem(storageKey,JSON.stringify(quantities))}catch{}
   render()
   if(sheet.open)review()
-  $('#status').textContent= sum()?$('#checkout').textContent:t('點餐袋已清空','Bag emptied')
+  $('#status').textContent= sum()?$('#checkout').ariaLabel:t('點餐袋已清空','Bag emptied')
 }
 document.addEventListener('click',e=>{
   const button=e.target.closest('button')

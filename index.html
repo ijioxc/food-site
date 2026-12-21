@@ -2,37 +2,72 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>Likholele｜史瓦帝尼餐桌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="style.css">
 <script defer src="menu.js"></script>
 </head>
 <body id="home">
 <header><div class="wrap bar">
 <a class="brand" href="#home"><svg viewBox="0 0 46 40" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5"><path d="M23 1v8M6 8l6 6M40 8l-6 6M13 3l3 7M33 3l-3 7M1 17l8 3M45 17l-8 3"/></g><path fill="currentColor" d="M12 23a11 11 0 0122 0zM2 26h42l-5 5H7zm9 8h24l-6 5H17z"/></svg>Likholele</a>
-<nav><a href="#menu">料理菜單</a><a href="#guide">初次品嚐</a></nav>
-<div class="prefs"><select id="language" aria-label="語言 / Language"><option value="zh-Hant">繁中</option><option value="en">English</option></select><select id="currency" aria-label="幣別 / Currency"><option>TWD</option><option>SZL</option></select></div><button class="bag" data-open><svg width="20" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M4 7h16l1 15H3zM8 10V6a4 4 0 018 0v4"/></svg><span id="bagLabel">點餐袋</span> <span id="count">0</span></button>
+<nav><a href="#menu">料理菜單</a><a href="#guide">怎麼搭</a><a href="#visit">地址</a></nav>
+<button class="prefs-toggle" popovertarget="prefs" aria-label="語言與幣別"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3.2 3 15.8 0 19M12 2.5c-3 3.2-3 15.8 0 19"/></svg><span id="prefsLabel">繁中 TWD</span></button>
+<button class="bag" data-open><svg width="20" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16l1 15H3zM8 10V6a4 4 0 018 0v4"/></svg><span id="bagLabel">點餐袋</span><span id="count">0</span></button>
 </div></header>
+
+<div id="prefs" popover>
+<fieldset><legend id="langLegend">語言</legend>
+<label><input type="radio" name="language" value="zh-Hant" checked><span>繁體中文</span></label>
+<label><input type="radio" name="language" value="en"><span>English</span></label></fieldset>
+<fieldset><legend id="curLegend">幣別</legend>
+<label><input type="radio" name="currency" value="TWD" checked><span>TWD 新台幣</span></label>
+<label><input type="radio" name="currency" value="SZL"><span>SZL 里蘭吉尼</span></label></fieldset>
+</div>
+
 <main>
-<div class="hero">
-<div class="wrap">
-<div class="label">TASTE OF ESWATINI</div>
-<h1>史瓦帝尼的餐桌</h1>
-<p>在非洲南部的史瓦帝尼，玉米是日常主食。<br>從一碗細滑的玉米粥，嚐到炭火烤雞的焦香。</p>
-<a class="primary" href="#menu">開始點餐</a><a class="more" href="#guide">第一次吃怎麼搭？</a>
+<section class="hero" aria-labelledby="heroTitle">
+<div class="hero-body">
+<div class="hero-photo"><img src="4.jpg" alt="把玉米粉撒進炭火上的大鍋"></div>
+<div class="hero-text">
+<h1 id="heroTitle">史瓦帝尼的餐桌</h1>
+<p>在非洲南部的史瓦帝尼，玉米是日常主食。從一碗細滑的玉米粥，嚐到炭火烤雞的焦香。</p>
+<div class="hero-actions"><a class="primary" href="#menu">開始點餐</a><a class="more" href="#guide">第一次吃怎麼搭？</a></div>
+</div>
+</div>
+<div class="visit" id="visit"><div class="wrap visit-row">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.6 7-12a7 7 0 00-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+<address id="address">Bhunu Mall，史瓦帝尼曼齊尼（Manzini）</address>
+<a id="mapLink" href="https://www.google.com/maps/search/?api=1&amp;query=Bhunu+Mall%2C+Manzini%2C+Eswatini" target="_blank" rel="noopener">在地圖上查看</a>
 </div></div>
-<section class="wrap" id="menu">
-<div class="heading"><div><div class="label">THE MENU</div><h2>四道家常料理</h2></div><small>示意價格 · 新台幣</small></div>
-<div id="rate" hidden></div><div id="dishes"></div>
 </section>
+
+<section class="wrap menu" id="menu">
+<div class="heading"><h2>四道家常料理</h2><small>示意價格 · TWD</small></div>
+<div id="rate" hidden></div>
+<div id="dishes"></div>
+</section>
+
 <section id="guide"><div class="wrap">
-<div class="label">FIRST TIME?</div><h2>第一次吃怎麼搭？</h2>
-<div class="steps"><div><h3>玉米粥配炭烤雞</h3><p>先吃一口帶皮的烤雞，再舀一匙溫熱的白玉米粥。清淡的粥能襯出雞肉的炭香。</p><button id="pair">加入這兩道 · NT$ 300</button></div>
-<div><h3>再來一碗玉米燉豆</h3><p>想多嚐一種口感，可以一起分食玉米燉豆。豆子燉得鬆軟，玉米粒還保留一點嚼勁。</p></div>
-<div><h3>用麵包沾起湯汁</h3><p>把溫熱的玉米麵包撕成小塊，沾著盤底的燉豆湯汁，讓麵包吸飽豆香。</p></div></div>
-</div></section></main>
-<footer class="wrap">Likholele　·　史瓦帝尼餐桌<a href="#home">回到頂端</a></footer>
-<button id="checkout" data-open hidden></button>
-<dialog aria-labelledby="sheetTitle"><div class="heading"><h2 id="sheetTitle"></h2><button id="close" aria-label="關閉">×</button></div><div id="lines"></div></dialog>
+<h2>第一次吃怎麼搭？</h2>
+<ol class="steps">
+<li><h3>玉米粥配炭烤雞</h3><p>先吃一口帶皮的烤雞，再舀一匙溫熱的白玉米粥。清淡的粥能襯出雞肉的炭香。</p><button id="pair">加入這兩道 · NT$ 300</button></li>
+<li><h3>再來一碗玉米燉豆</h3><p>想多嚐一種口感，可以一起分食玉米燉豆。豆子燉得鬆軟，玉米粒還保留一點嚼勁。</p></li>
+<li><h3>用麵包沾起湯汁</h3><p>把溫熱的玉米麵包撕成小塊，沾著盤底的燉豆湯汁，讓麵包吸飽豆香。</p></li>
+</ol>
+</div></section>
+</main>
+
+<footer><div class="wrap foot">
+<div><strong class="foot-brand">Likholele</strong><span id="footTag">史瓦帝尼餐桌</span></div>
+<address id="footAddress">Bhunu Mall，史瓦帝尼曼齊尼（Manzini）</address>
+<a href="#home" id="toTop">回到頂端</a>
+</div></footer>
+
+<button id="checkout" data-open hidden><span id="checkoutCount"></span><span id="checkoutTotal"></span></button>
+<dialog aria-labelledby="sheetTitle"><div class="sheet-head"><h2 id="sheetTitle"></h2><button id="close" aria-label="關閉">×</button></div><div id="lines"></div></dialog>
 <div id="status" role="status"></div>
 </body></html>

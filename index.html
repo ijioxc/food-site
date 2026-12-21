@@ -1,67 +1,59 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14110f">
-<title>Likholele｜史瓦帝尼餐桌</title>
+<title>Likholele | A taste of Eswatini</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Crect width='30' height='20' fill='%233e5eb9'/%3E%3Crect y='3.75' width='30' height='12.5' fill='%23ffd900'/%3E%3Crect y='5' width='30' height='10' fill='%23b10c0c'/%3E%3Cpath d='M8 10c2.6-3.4 11.4-3.4 14 0-2.6 3.4-11.4 3.4-14 0z' fill='%23fff'/%3E%3Cpath d='M8 10c2.6-3.4 7-3.4 7-3.4v6.8s-4.4 0-7-3.4z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Mrs+Saint+Delafield&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 <script defer src="menu.js"></script>
 </head>
 <body>
-<header class="top"><div class="wrap bar">
-<a class="brand" href="#home"><svg viewBox="0 0 46 40" aria-hidden="true"><g stroke="currentColor" stroke-width="2"><path d="M23 1v8M6 8l6 6M40 8l-6 6M13 3l3 7M33 3l-3 7M1 17l8 3M45 17l-8 3"/></g><path fill="currentColor" d="M12 23a11 11 0 0122 0zM2 26h42l-5 5H7zm9 8h24l-6 5H17z"/></svg>Likholele</a>
+<!-- the flag of Eswatini, drawn once and reused in small places -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#3e5eb9"/><rect y="3.75" width="30" height="12.5" fill="#ffd900"/><rect y="5" width="30" height="10" fill="#b10c0c"/><path d="M5 10h20" stroke="#ffd900" stroke-width=".7"/><path d="M8 10c2.6-3.4 11.4-3.4 14 0-2.6 3.4-11.4 3.4-14 0z" fill="#fff"/><path d="M8 10c2.6-3.4 7-3.4 7-3.4v6.8s-4.4 0-7-3.4z" fill="#000"/></symbol></svg>
+<header class="top">
+<a class="brand" href="#home" aria-label="Likholele">Likholele</a>
 <nav class="links"><a href="#menu" data-en="Menu">菜單</a><a href="#guide" data-en="How to eat">怎麼吃</a><a href="#visit" data-en="Visit">找到我們</a></nav>
-<div class="actions">
-<fieldset class="seg"><legend data-en="Language">語言</legend>
-<label><input type="radio" name="language" value="zh-Hant" checked><span>中</span></label>
-<label><input type="radio" name="language" value="en"><span>EN</span></label></fieldset>
-<button class="bag" data-open><svg width="16" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16l1 15H3zM8 10V6a4 4 0 018 0v4"/></svg><span class="bag-label" data-en="Bag">點餐袋</span><span id="count">0</span></button>
+<div class="tools">
+<fieldset class="cur"><legend data-en="Currency">幣別</legend>
+<label title="新台幣 TWD" data-en-title="New Taiwan dollar (TWD)"><input type="radio" name="currency" value="TWD" checked><span>NT$</span></label>
+<label title="史瓦帝尼里蘭吉尼 SZL" data-en-title="Swazi lilangeni (SZL)"><input type="radio" name="currency" value="SZL"><span>E</span></label></fieldset>
+<button class="lang" id="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18"/></svg><span lang="en">EN</span><span lang="zh-Hant">中</span></button>
+<button class="bag" data-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM9 11V7a3 3 0 016 0v4"/></svg><span id="count">0</span></button>
 </div>
-</div></header>
+</header>
 
 <main>
-<!-- 1 · home -->
-<section class="page hero" id="home" aria-labelledby="heroTitle">
-<div class="wrap hero-body">
-<div class="hero-text">
-<p class="kicker">Eswatini · Manzini</p>
-<h1 id="heroTitle" data-en="A taste of Eswatini">史瓦帝尼<wbr>的餐桌</h1>
-<p class="lead" data-en="Maize is the everyday staple in Eswatini, in southern Africa. Start with a bowl of smooth porridge and end with smoky charcoal chicken.">在非洲南部的史瓦帝尼，玉米是日常主食。從一碗細滑的玉米粥，嚐到炭火烤雞的焦香。</p>
-<div class="hero-actions"><a class="primary" href="#menu" data-en="See the menu">看菜單</a><a class="more" href="#guide" data-en="First time here?">第一次來怎麼吃？</a></div>
+<!-- 1 · home: Africa in one white line; Eswatini, drawn to its real shape, lights up -->
+<section class="page hero" id="home" aria-labelledby="mark">
+<div class="hero-map" aria-hidden="true">
+<svg id="africa"><path id="coast"/><path id="eswatini"/></svg>
+<span class="dot"></span>
 </div>
-<div class="hero-map">
-<canvas id="beads" role="img" aria-label="用藍、黃、紅、黑、白玻璃珠拼成的史瓦帝尼地圖，標出曼齊尼的餐廳位置" data-en-label="Map of Eswatini made of blue, yellow, red, black and white glass beads, marking the restaurant in Manzini"></canvas>
-<a class="pin" href="https://www.google.com/maps/search/?api=1&amp;query=Bhunu+Mall%2C+Manzini%2C+Eswatini" target="_blank" rel="noopener"><span class="pin-tag"><strong data-en="Likholele · Manzini">Likholele · 曼齊尼</strong><small>Bhunu Mall</small></span></a>
+<a class="place" id="place" href="https://www.google.com/maps/search/?api=1&amp;query=Bhunu+Mall%2C+Manzini%2C+Eswatini" target="_blank" rel="noopener"><svg class="flag" aria-hidden="true"><use href="#flag"/></svg><span data-en="Eswatini · Manzini">史瓦帝尼 · 曼齊尼</span></a>
+<div class="hero-copy">
+<h1 class="mark" id="mark">Likholele</h1>
+<p class="lead" data-en="Home cooking from Eswatini, in southern Africa.">來自非洲南部史瓦帝尼的家常料理。</p>
+<a class="go" href="#menu" data-en="See the menu">看菜單</a>
 </div>
-</div>
-<a class="cue" href="#menu"><span data-en="Scroll for the menu">往下滑看菜單</span><i aria-hidden="true"></i></a>
 </section>
 
 <!-- 2 · menu: every dish on one screen, a cart runs along the bottom -->
 <section class="page menu" id="menu" aria-labelledby="menuTitle">
 <div class="wrap menu-body">
-<div class="menu-head">
-<div><p class="kicker">La Carte</p><h2 id="menuTitle" data-en="Dishes &amp; drinks">四道料理・兩款飲品</h2></div>
-<div class="currency">
-<fieldset class="seg"><legend data-en="Currency">幣別</legend>
-<label><input type="radio" name="currency" value="TWD" checked><span>TWD</span></label>
-<label><input type="radio" name="currency" value="SZL"><span>SZL</span></label></fieldset>
-<small id="priceNote">示意價格 · TWD</small>
-<small id="rate" hidden></small>
-</div>
-</div>
+<div class="menu-head"><h2 id="menuTitle" data-en="Menu">菜單</h2><small id="rate"></small></div>
 <div id="dishes" class="dishes"></div>
 <div id="drinks" class="drinks"></div>
 </div>
 <div class="lane">
 <div class="wrap lane-body">
 <canvas id="lane" aria-hidden="true"></canvas>
-<p id="laneHint" data-en="Tap “Add” and the dish drops into the cart">按「加入」，餐點會掉進推車</p>
-<button id="checkout" data-open hidden><span id="checkoutCount"></span><strong id="checkoutTotal"></strong></button>
+<!-- the bag is a speech bubble over the cook's head and walks with them -->
+<button id="checkout" data-open></button>
 </div>
 </div>
 </section>
@@ -69,16 +61,15 @@
 <!-- 3 · how to eat -->
 <section class="page guide" id="guide" aria-labelledby="guideTitle">
 <div class="wrap guide-body">
-<div class="guide-head"><p class="kicker">Pairing</p><h2 id="guideTitle" data-en="First time here?">第一次來怎麼吃？</h2></div>
+<h2 id="guideTitle" data-en="First time here?">第一次來怎麼吃</h2>
 <ol class="steps">
-<li><img src="2.jpg" alt="" loading="lazy"><div><h3 data-en="Porridge with chicken">玉米粥配炭烤雞</h3><p data-en="Follow a bite of crisp chicken skin with a spoonful of warm porridge. The mild maize brings out the smoke.">先吃一口帶皮的烤雞，再舀一匙溫熱的白玉米粥。清淡的粥能襯出雞肉的炭香。</p></div></li>
-<li><img src="1.jpg" alt="" loading="lazy"><div><h3 data-en="Share the samp and beans">一起分一碗燉豆</h3><p data-en="Pass a bowl around the table. The beans cook soft while the maize keeps a little bite.">玉米燉豆適合大家分著吃。豆子燉得鬆軟，玉米粒還保留一點嚼勁。</p></div></li>
-<li><img src="3.jpg" alt="" loading="lazy"><div><h3 data-en="Finish with maize bread">用麵包沾湯汁</h3><p data-en="Tear off a warm piece of bread and soak up the last of the bean broth.">把溫熱的玉米麵包撕成小塊，沾著盤底的燉豆湯汁，讓麵包吸飽豆香。</p></div></li>
+<li><img src="2.jpg" alt="" loading="lazy"><h3 data-en="Porridge with chicken">玉米粥配炭烤雞</h3><p data-en="A bite of crisp chicken skin, then a spoonful of warm porridge. The mild maize brings out the smoke.">先吃一口帶皮的烤雞，再舀一匙溫熱的玉米粥，清淡的粥能襯出炭香。</p></li>
+<li><img src="1.jpg" alt="" loading="lazy"><h3 data-en="Share the beans">一起分一碗燉豆</h3><p data-en="Pass a bowl around the table. The beans cook soft while the maize keeps a little bite.">燉豆適合大家分著吃。豆子鬆軟，玉米粒還保留一點嚼勁。</p></li>
+<li><img src="3.jpg" alt="" loading="lazy"><h3 data-en="Finish with bread">用麵包沾湯汁</h3><p data-en="Tear off warm maize bread and soak up the last of the bean broth.">把溫熱的玉米麵包撕成小塊，沾著盤底的燉豆湯汁。</p></li>
 </ol>
 <div class="combo">
-<div class="combo-photos"><img src="0.jpg" alt="" loading="lazy"><img src="2.jpg" alt="" loading="lazy"></div>
-<div class="combo-text"><span data-en="Our pick for a first visit">第一次來，推薦這組</span><strong id="pairTitle" data-en="Porridge + charcoal chicken">玉米粥 ＋ 炭烤雞</strong><em id="pairPrice">NT$ 300</em></div>
-<button id="pair" data-en="Add both">兩道都加入</button>
+<p><span id="pairTitle" data-en="First visit? Porridge + charcoal chicken">第一次來，點玉米粥＋炭烤雞</span> <em id="pairPrice">NT$ 300</em></p>
+<button id="pair" class="go" data-en="Add both">兩道都加入</button>
 </div>
 </div>
 </section>
@@ -87,19 +78,19 @@
 <section class="page visit" id="visit" aria-labelledby="visitTitle">
 <div class="wrap visit-body">
 <div class="story">
-<p class="kicker" id="visitTitle">Likholele</p>
+<p class="mark small" id="visitTitle">Likholele</p>
 <blockquote>
 <p data-en="“In Manzini, my family cooked a big pot of maize porridge every day. I opened this place so anyone walking past could sit down for a bowl too.”">「在曼齊尼，我們家每天都煮一大鍋玉米粥。開這間店，是想讓路過的人也坐下來吃一碗。」</p>
-<footer data-en="— The owner">— 店主</footer>
+<footer data-en="The owner">店主</footer>
 </blockquote>
 </div>
 <dl class="facts">
-<div><dt data-en="Address">地址</dt><dd><address data-en="Bhunu Mall, Manzini, Eswatini">Bhunu Mall，史瓦帝尼曼齊尼（Manzini）</address><a href="https://www.google.com/maps/search/?api=1&amp;query=Bhunu+Mall%2C+Manzini%2C+Eswatini" target="_blank" rel="noopener" data-en="Open in Google Maps">在 Google 地圖開啟</a></dd></div>
-<div><dt data-en="Hours">營業時間</dt><dd data-en="Tue–Sun 11:00–21:00<br><small>Sample hours</small>">週二至週日 11:00–21:00<br><small>示意時間</small></dd></div>
-<div><dt data-en="Ordering">點餐方式</dt><dd data-en="Choose your dishes here, then show the order summary to staff. This site takes no orders or payments.">在這裡選好餐點，把點餐單出示給店員。網站不會送出訂單或付款。</dd></div>
+<div><dt data-en="Address">地址</dt><dd><address data-en="Bhunu Mall, Manzini, Eswatini">Bhunu Mall，史瓦帝尼曼齊尼</address><a href="https://www.google.com/maps/search/?api=1&amp;query=Bhunu+Mall%2C+Manzini%2C+Eswatini" target="_blank" rel="noopener" data-en="Open in Google Maps">在 Google 地圖開啟</a></dd></div>
+<div><dt data-en="Hours">營業時間</dt><dd data-en="Tue–Sun 11:00–21:00 <small>(sample)</small>">週二至週日 11:00–21:00 <small>（示意）</small></dd></div>
+<div><dt data-en="Ordering">點餐</dt><dd data-en="Pick your dishes here and show the order to staff. Nothing is sent or paid online.">在這裡選好餐點，出示給店員。網站不會送出訂單或付款。</dd></div>
 </dl>
 </div>
-<p class="wrap colophon"><span data-en="Likholele · A taste of Eswatini">Likholele · 史瓦帝尼餐桌</span><a href="#home" data-en="Back to top">回到頂端</a></p>
+<p class="wrap colophon"><svg class="flag" aria-hidden="true"><use href="#flag"/></svg><span data-en="Likholele · A taste of Eswatini">Likholele · 史瓦帝尼餐桌</span><a href="#home" data-en="Back to top">回到頂端</a></p>
 </section>
 </main>
 

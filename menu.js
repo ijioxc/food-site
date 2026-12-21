@@ -34,7 +34,10 @@ const radio=name=>({
   get value(){return document.querySelector(`[name=${name}]:checked`).value},
   set value(v){document.querySelector(`[name=${name}][value="${v}"]`).checked=true}
 })
-const lang=radio('language'),currency=radio('currency')
+const zhTitle=new Map($$('[data-en-title]').map(el=>[el,el.title]))
+// English first; Chinese is one tap away and remembered
+const lang={value:'en'},currency=radio('currency')
+const prefsKey='likholele:prefs:2'
 let fx={rate:0.53546,date:'2026-12-21'}
 const t=(zh,en)=>lang.value==='en'?en:zh
 const sz=()=>currency.value==='SZL'
@@ -49,10 +52,9 @@ function sync(){
   document.title=t('Likholele｜史瓦帝尼餐桌','Likholele | A taste of Eswatini')
   for(const [el,html] of zh)el.innerHTML=t(html,el.dataset.en)
   for(const [el,label] of zhLabel)el.setAttribute('aria-label',t(label,el.dataset.enLabel))
-  $('.bag').ariaLabel=t('開啟點餐袋','Open bag')
-  $('#priceNote').textContent=t('示意價格','Sample prices')+' · '+currency.value
-  $('#rate').hidden=!sz()
-  $('#rate').innerHTML='1 TWD ≈ '+fx.rate.toFixed(5)+' SZL · '+fx.date+' · <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a>'
+  for(const [el,title] of zhTitle)el.title=t(title,el.dataset.enTitle)
+  $('#lang').ariaLabel=t('切換成英文','Switch to Chinese')
+  $('#rate').innerHTML=t('示意價格','Sample prices')+(sz()?' · 1 TWD ≈ '+fx.rate.toFixed(5)+' SZL · '+fx.date+' · <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a>':'')
   $('#pairPrice').textContent=money(unit(0)+unit(2))
   render()
   if(sheet.open)review(confirmed)
@@ -61,8 +63,8 @@ function valid(x){
   return x && Number.isFinite(x.rate)&&x.rate>0&&x.rate<100&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&x.date>=fx.date&&x.date<=new Date().toISOString().slice(0,10)
 }
 try{
-  const prefs=JSON.parse(localStorage.getItem('likholele:prefs')||'{}')
-  if(prefs.lang==='en')lang.value='en'
+  const prefs=JSON.parse(localStorage.getItem(prefsKey)||'{}')
+  if(prefs.lang==='zh-Hant')lang.value='zh-Hant'
   if(prefs.currency==='SZL')currency.value='SZL'
   const cached=JSON.parse(localStorage.getItem('likholele:fx'))
   if(valid(cached))fx=cached
@@ -77,34 +79,35 @@ async function refresh(){
     if(!sheet.open){fx=next;sync()}
   }catch{}
 }
-for(const input of $$('[name=language],[name=currency]'))input.onchange=()=>{
-  try{localStorage.setItem('likholele:prefs',JSON.stringify({lang:lang.value,currency:currency.value}))}catch{}
+function savePrefs(){
+  try{localStorage.setItem(prefsKey,JSON.stringify({lang:lang.value,currency:currency.value}))}catch{}
   sync();refresh()
 }
+for(const input of $$('[name=currency]'))input.onchange=savePrefs
+$('#lang').onclick=()=>{lang.value=lang.value==='en'?'zh-Hant':'en';savePrefs()}
 function controls(i){
   const n=quantities[i], name=nameOf(i)
   return n ? `<div class="qty"><button data-index="${i}" data-step="-1" aria-label="${t('減少','Remove ')}${name}">−</button><span>${n}</span><button data-index="${i}" data-step="1" aria-label="${t('增加','Add ')}${name}" ${n===99?'disabled':''}>＋</button></div>`
-    : `<button class="add" data-index="${i}" data-step="1" aria-label="${t('加入','Add ')}${name}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${t('加入','Add')}</button>`
+    : `<button class="add" data-index="${i}" data-step="1" aria-label="${t('加入','Add ')}${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${t('加入','Add')}</button>`
 }
 function render(){
   const count=total()
-  $('#count').textContent=count
-  $('#checkout').hidden=!count
-  $('#laneHint').hidden=!!count
-  $('#checkoutCount').textContent=`${t('點餐袋','Bag')} · ${count} ${t('份','item'+(count===1?'':'s'))}`
-  $('#checkoutTotal').textContent=money(sum())
-  $('#checkout').ariaLabel=`${t('查看點餐袋','View bag')}，${count}，${money(sum())}`
+  $('#count').textContent=count;$('#count').toggleAttribute('data-zero',!count)
+  // the cook's speech bubble is the bag: a hint while it is empty, then the count and total
+  $('#checkout').innerHTML=count
+    ?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM9 11V7a3 3 0 016 0v4"/></svg>${count} · <strong>${money(sum())}</strong>`
+    :t('餓了嗎？點 ＋','Hungry? Tap +')
+  $('#checkout').ariaLabel=count?`${t('查看點餐袋','View bag')}, ${count}, ${money(sum())}`:t('點餐袋是空的','Your bag is empty')
   $('#pair').disabled=quantities[0]>=99||quantities[2]>=99
   $('#dishes').innerHTML=food.slice(0,dishCount).map(([,local,desc],i)=>`
     <article class="card"><div class="photo" data-photo="${i}"><img src="${photo(i)}" alt="${nameOf(i)}"></div>
-    <span class="tag">${t(...tags[i])}</span>
     <div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div>
     <span class="local" lang="ss">${local}</span>
     <p class="desc">${t(desc,english[i][1])}</p><div class="order">${controls(i)}</div></article>`).join('')
   $('#drinks').innerHTML=`<p class="drinks-head"><strong>${t('飲品','Drinks')}</strong><small>${t('禁止酒駕 · 飲酒過量，有害健康','No drink-driving · 18+ only')}</small></p>`+
     food.slice(dishCount).map(([,local,desc],k)=>{const i=dishCount+k;return `
     <div class="drink"><div class="photo" data-photo="${i}"><img src="${photo(i)}" alt="${nameOf(i)}"></div><div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div>
-    <p class="drink-sub">${t(...tags[i])} · <span lang="ss">${local}</span> · ${t(desc,english[i][1])}</p>
+    <p class="drink-sub"><span lang="ss">${local}</span> · ${t(desc,english[i][1])}</p>
     <div class="order">${controls(i)}</div></div>`}).join('')
   lane.refill()
 }
@@ -161,18 +164,19 @@ document.addEventListener('click',e=>{
 {
   const links=$$('.links a,.dots a')
   const io=new IntersectionObserver(entries=>{
-    for(const e of entries)if(e.isIntersecting)for(const a of links){if(a.hash==='#'+e.target.id)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}
+    for(const e of entries)if(e.isIntersecting){document.documentElement.dataset.page=e.target.id;for(const a of links){if(a.hash==='#'+e.target.id)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}}
   },{threshold:.55})
   $$('.page').forEach(p=>io.observe(p))
 }
 
-/* ---------- the cart lane: a little cook in a red headwrap pushes a cart along the foot of the menu ---------- */
+/* ---------- the cart lane: a little cook in a tweed golf cap, bottle-green jacket and white trousers pushes a cart ---------- */
 const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},visible(){return false}}
 {
-  const cv=$('#lane'),g=cv.getContext('2d')
-  const COL={r:'#b5262a',k:'#7a4a2c',h:'#1b1716',s:'#3e5eb9',y:'#f2c230',g:'#c9a45c',o:'#9e9483',w:'#f3ebdd'}
-  const body=['..rrrrr....','.rrrrrrr...','.rkkkkk....','.kkkkhkk...','.kkkkkkk...','..kkkkk....','..sssss....','.sssssskkkk','.sssssss...','.ssyyyss...','.sssssss...','..rrrrr....','..rrrrr....']
-  const legs=[['..rr.rr....','..kk..kk...','.kk....kk..','.hh....hh..'],['..rrrr.....','...kkk.....','...kkk.....','...hhhh....']]
+  const cv=$('#lane'),g=cv.getContext('2d'),bubble=$('#checkout')
+  const COL={c:'#c8b38a',d:'#8f7a55',k:'#7a4a2c',h:'#1b1716',e:'#2f6b4f',w:'#efe7da',n:'#6b4a2e',s:'#3e5eb9',y:'#f2c230',r:'#b5262a',g:'#c9a45c',o:'#9e9483'}
+  const body=['..ccccc....','..cccccddd.','..kkkkk....','..kkkkhk...','..kkkkkk...','...kkkk....','..ewwwe....','.eeeeeeeekk','.eeeeeee...','.eeeeeee...','.eeeeeee...','..wwwww....','..wwwww....']
+  const legs=[['..ww.ww....','..ww..ww...','.ww....ww..','.nn....nn..'],['..wwww.....','...www.....','...www.....','...nnnn....']]
+  let bw=0 // bubble width, measured when its text changes
   const cart=['gg............','..g...........','..gggggggggggg','..g.........g.','..g.........g.','...g.......g..','...ggggggggg..','....g.....g...','...ooo...ooo..','...ooo...ooo..']
   const CX=11,CY=7,GW=25 // the cart hangs off the cook's hand; the whole group is 25 pixels wide
   // pile slots in the basket, bottom row first, each row filled from the middle out
@@ -186,14 +190,12 @@ const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},vi
   function size(){
     W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,2)
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)
-    p=Math.max(2,Math.floor((H-4)/19))
+    // small enough to leave room for the speech bubble over the cook's head
+    p=Math.max(2,Math.floor((H-36)/19))
     x=Math.min(x,Math.max(0,limit()))
     draw()
   }
-  const limit=()=>{
-    const hint=$('#laneHint')
-    return W-GW*p-(hint.hidden?8:hint.offsetWidth+24)
-  }
+  const limit=()=>W-GW*p-8
   const ground=()=>H-p*2
   const top=()=>ground()-17*p
   const lift=now=>{const k=(now-bumpAt)/260;return k>0&&k<1?Math.round(Math.sin(k*Math.PI)*p*1.5):0}
@@ -216,6 +218,11 @@ const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},vi
     cart.forEach((row,r)=>[...row].forEach((ch,c)=>ch!=='.'&&px(CX+c,CY+r,COL[ch],r<8?hop:0)))
     const n=Math.min(slots.length,lane.flying?Math.floor(lane.shown):lane.cells.length)
     for(let i=0;i<n;i++)px(slots[i][0],slots[i][1],lane.cells[i],hop)
+    // the bubble's tail points at the middle of the cap; the bubble slides to stay inside the lane
+    const col=dir>0?4.5:GW-5.5,hx=x+col*p
+    const left=Math.max(0,Math.min(W-bw,hx-22))
+    bubble.style.transform=`translate(${Math.round(left)}px,${-Math.round(H-top()+8+bob+hop*.5)}px)`
+    bubble.style.setProperty('--tail',Math.round(hx-left)+'px')
   }
   function tick(now){
     raf=requestAnimationFrame(tick)
@@ -242,6 +249,7 @@ const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},vi
     quantities.forEach((n,i)=>{for(let k=0;k<n*4;k++)lane.cells.push(palettes[i][k%3])})
     lane.cells.length=Math.min(lane.cells.length,slots.length)
     if(!lane.flying)lane.shown=lane.pending=lane.cells.length
+    bw=bubble.offsetWidth
     if(!raf)draw()
   }
   // where pixels should land: the middle of the basket, wherever the cart is now
@@ -250,7 +258,11 @@ const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},vi
     return [r.left+x+(dir>0?col:GW-col)*p,r.top+top()+(CY+3)*p]
   }
   lane.visible=()=>{const r=cv.getBoundingClientRect();return r.width>0&&r.top<innerHeight&&r.bottom>0}
-  lane.bump=()=>{bumpAt=performance.now();if(!raf)draw()}
+  lane.bump=()=>{
+    bumpAt=performance.now()
+    bubble.classList.remove('pop');void bubble.offsetWidth;bubble.classList.add('pop')
+    if(!raf)draw()
+  }
   lane.size=()=>p
 }
 
@@ -342,88 +354,47 @@ function frame(now){
 sync()
 refresh()
 
-// Home: Eswatini drawn in glass beads. Flag bands (blue, yellow, red) with a black and white zigzag in the red,
-// as in Swazi beadwork. Beads drop in once, rise under the pointer, and Manzini is marked by the .pin link.
+// Home: Africa drawn as one fine white line that traces itself once; then Eswatini, in its real shape, lights up.
 {
-  const map=$('#beads'),pin=$('.pin'),ctx=map.getContext('2d')
+  const box=$('.hero-map'),svg=$('#africa'),coast=$('#coast'),dot=$('.dot'),place=$('#place'),hero=$('#home')
+  const AF=[[-5.9,35.8],[-9.8,31.5],[-13.2,27.6],[-16.9,21.3],[-17.5,14.7],[-16.7,12.3],[-13.7,9.5],[-11.4,6.9],[-7.5,4.4],[-2,4.8],[1.2,6.1],[4.5,6.3],[8.5,4.5],[9.6,2.5],[9.3,-.5],[11.8,-4.8],[13.1,-8.8],[13.6,-12.4],[11.8,-17.5],[14.5,-22.9],[16.5,-28.6],[18.4,-33.9],[20,-34.8],[22.5,-34],[25.6,-33.9],[28,-32.6],[30.9,-29.9],[32.05,-28.8],[32.4,-28.2],[32.7,-27.4],[32.9,-26.85],[32.85,-26.3],[32.6,-26],[35.5,-24],[35.3,-21],[34.6,-19.7],[36.9,-17.3],[40.5,-15],[40.5,-10.5],[39.3,-6.8],[39.7,-4],[41.6,-1.6],[44,1.5],[47,4.5],[49,7.5],[51.2,10.4],[48.5,11.3],[44.5,10.4],[43.3,11.9],[41.7,14],[39.5,15.5],[38.5,18],[37.3,21],[35.6,23.9],[34,26.8],[32.6,29.9],[32.3,31.3],[29.9,31.2],[25.2,31.6],[20.1,32.1],[19.5,30.4],[16.6,31.2],[15.1,32.4],[13.2,32.9],[11.1,33.3],[10.2,36.8],[8.6,36.9],[3,36.8],[-1.9,35.1]]
+  const MG=[[49.3,-12],[50.5,-15.5],[49.8,-17],[48.9,-20],[47.9,-23.5],[47.1,-25],[45.2,-25.5],[44,-24.5],[43.3,-22],[44.4,-19.5],[44,-17],[46.3,-15.8],[48,-14]]
+  // Eswatini's border, west of Mozambique and wrapped by South Africa on the other three sides
   const SZ=[[31.15,-25.8],[31.42,-25.73],[31.86,-25.99],[31.98,-26.29],[32.07,-26.58],[32.13,-26.84],[32.08,-27.1],[31.97,-27.31],[31.55,-27.3],[31.16,-27.2],[30.9,-26.98],[30.69,-26.74],[30.68,-26.42],[30.8,-26.15],[30.98,-25.93]]
-  const AF=[[-5.9,35.8],[-9.8,31.5],[-13.2,27.6],[-16.9,21.3],[-17.5,14.7],[-16.7,12.3],[-13.7,9.5],[-11.4,6.9],[-7.5,4.4],[-2,4.8],[1.2,6.1],[4.5,6.3],[8.5,4.5],[9.6,2.5],[9.3,-.5],[11.8,-4.8],[13.1,-8.8],[13.6,-12.4],[11.8,-17.5],[14.5,-22.9],[16.5,-28.6],[18.4,-33.9],[20,-34.8],[22.5,-34],[25.6,-33.9],[28,-32.6],[30.9,-29.9],[32.6,-26],[35.5,-24],[35.3,-21],[34.6,-19.7],[36.9,-17.3],[40.5,-15],[40.5,-10.5],[39.3,-6.8],[39.7,-4],[41.6,-1.6],[44,1.5],[47,4.5],[49,7.5],[51.2,10.4],[48.5,11.3],[44.5,10.4],[43.3,11.9],[41.7,14],[39.5,15.5],[38.5,18],[37.3,21],[35.6,23.9],[34,26.8],[32.6,29.9],[32.3,31.3],[29.9,31.2],[25.2,31.6],[20.1,32.1],[19.5,30.4],[16.6,31.2],[15.1,32.4],[13.2,32.9],[11.1,33.3],[10.2,36.8],[8.6,36.9],[3,36.8],[-1.9,35.1]]
-  const inside=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-  const disc=(size,paint)=>{const c=document.createElement('canvas');c.width=c.height=size;paint(c.getContext('2d'),size/2);return c}
-  const bead=color=>disc(48,(g,h)=>{
-    const rg=g.createRadialGradient(h-7,h-9,2,h,h,h-2)
-    rg.addColorStop(0,'#fffffff2');rg.addColorStop(.18,color);rg.addColorStop(.75,color);rg.addColorStop(1,'#000000d9')
-    g.fillStyle=rg;g.beginPath();g.arc(h,h,h-3,0,7);g.fill()
-    g.fillStyle='#0000008c';g.beginPath();g.arc(h,h,5.5,0,7);g.fill()
-  })
-  const sprites={b:bead('#3e5eb9'),y:bead('#f2c230'),r:bead('#b5262a'),k:bead('#1b1716'),w:bead('#f1ece2')}
-  const shadow=disc(48,(g,h)=>{const rg=g.createRadialGradient(h,h,0,h,h,h);rg.addColorStop(0,'#0009');rg.addColorStop(1,'#0000');g.fillStyle=rg;g.fillRect(0,0,48,48)})
-  const LON=31.405,LAT=-26.52,COS=Math.cos(26.5*Math.PI/180)
-  let W=0,H=0,dpr=1,S=0,pitch=0,beads=[],start=0,raf=0,seen=true
-  const pointer={x:-1e4,y:-1e4}
-  const xy=(lon,lat)=>[W/2+(lon-LON)*S*COS,H/2-(lat-LAT)*S]
+  const centre=[31.45,-26.5]
+  const shape=s=>'M'+SZ.map(q=>at(q,s).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z'
+  // longitude/latitude to the 70 × 74 box that holds the continent
+  const at=([lon,lat],s)=>[(lon+18)*s,(38-lat)*s]
+  // a closed curve through every point (Catmull-Rom), so the coast reads as a drawn line, not a polygon
+  const curve=(pts,s)=>{
+    const p=pts.map(q=>at(q,s)),n=p.length,f=v=>v.toFixed(1)
+    let d=`M${f(p[0][0])} ${f(p[0][1])}`
+    for(let i=0;i<n;i++){
+      const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n]
+      d+=`C${f(b[0]+(c[0]-a[0])/6)} ${f(b[1]+(c[1]-a[1])/6)} ${f(c[0]-(e[0]-b[0])/6)} ${f(c[1]-(e[1]-b[1])/6)} ${f(c[0])} ${f(c[1])}`
+    }
+    return d+'Z'
+  }
   function layout(){
-    W=map.clientWidth;H=map.clientHeight
+    const W=box.clientWidth,H=box.clientHeight
     if(!W||!H)return
-    dpr=Math.min(devicePixelRatio||1,2);map.width=W*dpr;map.height=H*dpr
-    S=Math.min(H*.9/1.6,W*.86/1.298)
-    pitch=Math.max(9,S*.034)
-    const top=xy(0,-25.72)[1],bottom=xy(0,-27.32)[1],left=xy(30.6,0)[0],right=xy(32.2,0)[0]
-    beads=[]
-    for(let y=top,j=0;y<=bottom+pitch;y+=pitch*.87,j++)for(let x=left+(j%2)*pitch/2;x<=right;x+=pitch){
-      if(!inside(LON+(x-W/2)/(S*COS),LAT-(y-H/2)/S,SZ))continue
-      const f=(y-top)/(bottom-top)
-      let c=f<.2||f>.8?'b':f<.27||f>.73?'y':'r'
-      if(c==='r'){const z=(Math.abs(Math.round((x-W/2)/pitch))+j)%8;if(z===0)c='k';else if(z===1)c='w'}
-      beads.push({x,y,c,lift:0,delay:(x-left)/(right-left)*.6+f*.8})
-    }
-    const [px,py]=xy(31.38,-26.49)
-    pin.style.left=px+'px';pin.style.top=py+'px'
-    if(!start)start=performance.now()
-    kick()
+    const s=W/70
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`)
+    coast.setAttribute('d',curve(AF,s)+curve(MG,s))
+    const len=Math.ceil(coast.getTotalLength())
+    coast.style.strokeDasharray=len
+    coast.style.setProperty('--len',len)
+    $('#eswatini').setAttribute('d',shape(s))
+    const [x,y]=at(centre,s)
+    dot.style.left=x+'px';dot.style.top=y+'px'
+    // the place name sits beside the dot, on whichever side has room
+    const b=box.getBoundingClientRect(),h=hero.getBoundingClientRect()
+    const left=b.left-h.left+x,top=b.top-h.top+y
+    const room=h.width-left-40>place.offsetWidth+16
+    place.style.top=top-place.offsetHeight/2+'px'
+    place.style.left=room?left+32+'px':left-32-place.offsetWidth+'px'
+    if(!box.classList.contains('drawn'))box.classList.add('drawn')
   }
-  function draw(now){
-    raf=0
-    const t=(now-start)/1000,still=calm.matches,reach=pitch*7
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H)
-    let busy=false
-    for(const b of beads){
-      const d=Math.hypot(b.x-pointer.x,b.y-pointer.y),want=d<reach?(1-d/reach)**1.5:0
-      b.lift+=still?want-b.lift:(want-b.lift)*.18
-      if(Math.abs(want-b.lift)>.005)busy=true
-      const k=still?1:Math.min(1,Math.max(0,(t-b.delay)/.6))
-      if(k<1)busy=true
-      if(!k)continue
-      const e=1-(1-k)**3,L=b.lift,r=pitch*.5*(1+L*.35),y=b.y-(1-e)*60-L*6
-      ctx.globalAlpha=.6*e;ctx.drawImage(shadow,b.x-r*1.1+L*4,b.y-r*1.1+3+L*6,r*2.2,r*2.2)
-      ctx.globalAlpha=e;ctx.drawImage(sprites[b.c],b.x-r,y-r,r*2,r*2)
-    }
-    ctx.globalAlpha=1
-    if(fine.matches&&!still){
-      // a soft band of light passes over the beads now and then
-      const p=(t*.12)%1.6-.3,left=W/2-S*.65,gx=left+p*S*1.3
-      if(p>-.3&&p<1.3){
-        const g=ctx.createLinearGradient(gx-80,0,gx+80,0)
-        g.addColorStop(0,'#fff0d200');g.addColorStop(.5,'#fff0d21a');g.addColorStop(1,'#fff0d200')
-        ctx.globalCompositeOperation='source-atop';ctx.fillStyle=g;ctx.fillRect(gx-80,0,160,H);ctx.globalCompositeOperation='source-over'
-      }
-      busy=true
-    }
-    // where Eswatini sits in Africa, bottom left
-    const ak=Math.max(.5,S/420),ax=10+34.5*ak,ay=H-10-35.8*ak
-    ctx.strokeStyle='#f3ebdd59';ctx.lineWidth=1;ctx.beginPath()
-    AF.forEach(([lon,lat],i)=>ctx[i?'lineTo':'moveTo'](ax+(lon-17)*ak,ay-(lat-1)*ak));ctx.closePath();ctx.stroke()
-    ctx.fillStyle='#f2c230';ctx.beginPath();ctx.arc(ax+14.4*ak,ay+27.5*ak,3,0,7);ctx.fill()
-    if(busy&&seen)raf=requestAnimationFrame(draw)
-  }
-  function kick(){if(!raf&&seen&&W)raf=requestAnimationFrame(draw)}
-  const aim=e=>{const r=map.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;kick()}
-  map.addEventListener('pointermove',aim)
-  map.addEventListener('pointerdown',aim)
-  const away=()=>{pointer.x=pointer.y=-1e4;kick()}
-  map.addEventListener('pointerleave',away)
-  map.addEventListener('pointercancel',away)
-  new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;if(seen)kick();else{cancelAnimationFrame(raf);raf=0}}).observe(map)
-  new ResizeObserver(layout).observe(map)
-  calm.addEventListener('change',kick)
+  const watch=new ResizeObserver(layout);watch.observe(box);watch.observe(place)
+  document.fonts?.ready.then(layout)
 }

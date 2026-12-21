@@ -186,13 +186,16 @@ const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},vi
     cols.sort((m,n)=>Math.abs(m-(a+b)/2)-Math.abs(n-(a+b)/2))
     for(const c of cols)slots.push([CX+c,CY+row])
   }
-  let W=0,H=0,dpr=1,p=3,x=12,dir=1,last=0,raf=0,seen=false,bumpAt=-1e4,clock=0
+  let W=0,H=0,dpr=1,p=3,x=-1,dir=1,last=0,raf=0,seen=false,bumpAt=-1e4,clock=0
+  // run: a dash to stand under a dish; rest: how long the cook waits there before strolling again
+  let dash=null,restUntil=0,stride=6
   function size(){
     W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,2)
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)
     // small enough to leave room for the speech bubble over the cook's head
     p=Math.max(2,Math.floor((H-36)/19))
-    x=Math.min(x,Math.max(0,limit()))
+    // start in the middle of the lane
+    x=x<0?(W-GW*p)/2:Math.min(x,Math.max(0,limit()))
     draw()
   }
   const limit=()=>W-GW*p-8
@@ -210,8 +213,8 @@ const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},vi
     g.globalAlpha=.5
     for(let i=0,gx=0;gx<W;gx+=p*3,i++){g.fillStyle=beads[i%4];g.fillRect(gx,ground()+p*.5,p,p)}
     g.globalAlpha=1
-    const walking=!calm.matches&&raf
-    const frame=walking?Math.floor(clock*6)%2:0
+    const walking=!calm.matches&&raf&&stride
+    const frame=walking?Math.floor(clock*stride)%2:0
     const bob=walking&&frame?1:0, hop=lift(now)
     body.forEach((row,r)=>[...row].forEach((ch,c)=>ch!=='.'&&px(c,r,COL[ch],bob+hop*.5)))
     legs[frame].forEach((row,r)=>[...row].forEach((ch,c)=>ch!=='.'&&px(c,13+r,COL[ch])))
@@ -228,10 +231,20 @@ const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},vi
     raf=requestAnimationFrame(tick)
     const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;clock+=dt
     const max=limit()
-    if(max>8){
+    if(dash){
+      // run with an easy start and stop, timed to reach the spot as the first pixels land
+      const k=Math.min(1,(now-dash.t0)/1000/dash.dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2
+      x=dash.from+(dash.to-dash.from)*e
+      stride=Math.min(16,6+Math.abs(dash.to-dash.from)/dash.dur/40)
+      if(k>=1){dash=null;restUntil=now+1100}
+    }else if(now<restUntil){stride=0}
+    else if(max>8){
+      // stroll back and forth around the middle, so every dish is a short run away
+      stride=6
+      const mid=(W-GW*p)/2,span=Math.min(W*.12,160)
       x+=dir*34*dt
-      if(x>max){x=max;dir=-1}
-      if(x<8){x=8;dir=1}
+      if(x>Math.min(max,mid+span)&&dir>0)dir=-1
+      if(x<Math.max(8,mid-span)&&dir<0)dir=1
     }
     draw(now)
   }
@@ -258,6 +271,17 @@ const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},vi
     return [r.left+x+(dir>0?col:GW-col)*p,r.top+top()+(CY+3)*p]
   }
   lane.visible=()=>{const r=cv.getBoundingClientRect();return r.width>0&&r.top<innerHeight&&r.bottom>0}
+  // the cook runs until the basket sits right under a point on screen, arriving after `dur` seconds
+  lane.runTo=(clientX,dur)=>{
+    if(!raf)return
+    const target=clientX-cv.getBoundingClientRect().left
+    const basket=d=>(d>0?CX+7.5:GW-CX-7.5)*p
+    const next=target>=x+basket(dir)?1:-1
+    // turning round mirrors the group, so shift it to keep the cook on the same spot
+    if(next!==dir){x+=next>0?14*p:-14*p;dir=next}
+    const to=Math.max(0,Math.min(limit(),target-basket(dir)))
+    dash={from:x,to,t0:performance.now(),dur:Math.max(.2,dur)}
+  }
   lane.bump=()=>{
     bumpAt=performance.now()
     bubble.classList.remove('pop');void bubble.offsetWidth;bubble.classList.add('pop')
@@ -266,7 +290,7 @@ const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},vi
   lane.size=()=>p
 }
 
-/* ---------- a dish breaks into pixels that arc down into the cart (or into the bag when the cart is off screen) ---------- */
+/* ---------- a dish breaks into pixels that drop straight into the cart (or arc into the bag when the cart is off screen) ---------- */
 const flyCanvas=$('#fly'),fg=flyCanvas.getContext('2d')
 let parts=[],flyRaf=0
 const sampler=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
@@ -286,11 +310,22 @@ function pixels(img,r,cols,rows,item){
     return Array.from({length:cols*rows},(_,k)=>palettes[item][k%3])
   }
 }
+// a few falling pixels turn into tiny food on the way down: each dish's own, plus drumsticks and bread
+const icons={
+  drum:{px:['...bbb.','..bhbbb','..bbbbb','...bbb.','..w....','.ww....','w.w....'],c:{b:'#b8682e',h:'#e6a15c',w:'#f3ebdd'}},
+  bread:{px:['.hhhhh.','hbhbhbh','bbbbbbb','bbbbbbb','.ddddd.'],c:{h:'#f3d68a',b:'#d9a548',d:'#a8732c'}},
+  bowl:{px:['.wwwww.','wwwwwww','ccccccc','.ccccc.','..ccc..'],c:{w:'#f4ecd8',c:'#8a5a3a'}},
+  beans:{px:['.ynyny.','nynynyn','ccccccc','.ccccc.','..ccc..'],c:{y:'#e6c35a',n:'#7a4a2c',c:'#8a5a3a'}},
+  cup:{px:['ccccc','cwwwc','cwwwc','cwwwc','.ccc.'],c:{c:'#cfc3a4',w:'#f4ecd8'}},
+  glass:{px:['ggggg','gyyyg','.gyg.','..g..','.ggg.'],c:{g:'#e9e2cf',y:'#e0bc5a'}}
+}
+const dishIcon=['bowl','beans','drum','bread','cup','glass']
+const GRAVITY=1800 // px/s², slow enough to watch the pixels fall
 // read a photo's place and colours before the menu is redrawn
 function snap(img,item){
   const r=img?.getBoundingClientRect()
   if(!r||!r.width||r.bottom<0||r.top>innerHeight)return null
-  const cols=7,rows=Math.max(5,Math.min(12,Math.round(cols*r.height/r.width)))
+  const cols=14,rows=Math.max(8,Math.min(20,Math.round(cols*r.height/r.width)))
   return {r,cols,rows,item,colors:pixels(img,r,cols,rows,item)}
 }
 function launch(shots){
@@ -301,9 +336,18 @@ function launch(shots){
     if(!shot)continue
     const {r,cols,rows,item,colors}=shot,cw=r.width/cols,ch=r.height/rows
     $$(`[data-photo="${item}"]`).forEach(el=>el.classList.add('dissolve'))
+    // with the cart on screen the pixels drop at once, bottom rows first, and the cook runs
+    // under the dish so the cart gets there just as the first ones land
+    if(toLane){
+      const fall=Math.sqrt(2*Math.max(8,lane.point()[1]-(r.bottom-ch/2))/GRAVITY)
+      lane.runTo(r.left+r.width/2,.15+fall)
+    }
+    const total=rows*cols,picks=new Set()
+    while(picks.size<Math.min(7,total))picks.add(Math.floor(Math.random()*total))
     for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)parts.push({
-      x:r.left+(i+.5)*cw,y:r.top+(j+.5)*ch,w:Math.min(cw,ch)*.92,color:colors[j*cols+i],
-      delay:.04*j+Math.random()*.28,dur:.62+Math.random()*.3,
+      x:r.left+(i+.5)*cw,y:r.top+(j+.5)*ch,w:Math.min(cw,ch)*.9,color:colors[j*cols+i],
+      icon:toLane&&picks.has(j*cols+i)?icons[Math.random()<.6?dishIcon[item]:Math.random()<.5?'drum':'bread']:null,
+      delay:toLane?.15+(rows-1-j)*.028+Math.random()*.1:.04*j+Math.random()*.28,dur:.62+Math.random()*.3,
       lift:70+Math.random()*110,drift:(Math.random()-.5)*80,toLane,start:performance.now(),gain:0
     })
   }
@@ -329,6 +373,24 @@ function frame(now){
   parts=parts.filter(q=>{
     const k=(now-q.start)/1000-q.delay
     const [tx,ty]=q.toLane?lanePoint:bagPoint
+    if(q.toLane){
+      // straight down under gravity, gathering into the basket as it falls
+      let px=q.x,py=q.y,w=q.w
+      let s=0
+      if(k>0){
+        const D=Math.max(8,ty-q.y);s=Math.min(1,k/Math.sqrt(2*D/GRAVITY))
+        if(s>=1){lane.shown+=q.gain;landedLane=true;return false}
+        py=q.y+D*s*s
+        px=q.x+(tx-q.x)*s*s*(3-2*s)
+        w=q.w+(pixel-q.w)*s
+      }
+      if(q.icon&&s>.18){
+        // this pixel has turned into a tiny drumstick, loaf, bowl or cup
+        const u=Math.max(2,pixel),rows=q.icon.px,ox=Math.round(px-rows[0].length*u/2),oy=Math.round(py-rows.length*u/2)
+        rows.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='.'){fg.fillStyle=q.icon.c[ch];fg.fillRect(ox+c*u,oy+r*u,u,u)}}))
+      }else{fg.fillStyle=q.color;fg.fillRect(Math.round(px-w/2),Math.round(py-w/2),Math.ceil(w),Math.ceil(w))}
+      return true
+    }
     if(k>=q.dur){
       if(q.toLane){lane.shown+=q.gain;landedLane=true}else landedBag=true
       return false

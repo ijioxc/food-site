@@ -128,14 +128,14 @@ h3{font-size:clamp(16px,2.3vh,19px);min-width:0;letter-spacing:.06em}
 .desc{font-size:13px;line-height:1.75;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .order{margin-top:clamp(4px,1vh,10px)}
 /* add: a large plus that breathes slowly so it reads as the thing to tap */
-.add{display:inline-flex;align-items:center;gap:10px;padding:4px 0;color:var(--gold);font-size:12px;letter-spacing:.18em;transition:color .2s}
-.add svg{width:30px;height:30px;stroke-width:1.4;padding:5px;border-radius:50%;overflow:visible;animation:breathe 2.6s ease-in-out infinite;transition:background .2s,color .2s}
+.add{display:inline-flex;align-items:center;gap:10px;padding:4px 0;color:var(--ivory);font-size:12px;letter-spacing:.18em;transition:color .2s}
+.add svg{width:30px;height:30px;stroke-width:2;padding:5px;border-radius:50%;overflow:visible;color:#fff;animation:breathe 2.6s ease-in-out infinite;transition:background .2s,color .2s}
 .card:nth-child(2) .add svg,.drink:nth-of-type(2) .add svg{animation-delay:-.65s}
 .card:nth-child(3) .add svg{animation-delay:-1.3s}
 .card:nth-child(4) .add svg,.drink:nth-of-type(3) .add svg{animation-delay:-1.95s}
-@keyframes breathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #c9a45c00)}50%{transform:scale(1.14);filter:drop-shadow(0 0 6px #e2c88ecc);color:#e8cf95}}
-.add:hover svg{animation:none;background:var(--gold);color:var(--night)}
-.add:hover{color:var(--ivory)}
+@keyframes breathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px #ffffff55)}50%{transform:scale(1.16);filter:drop-shadow(0 0 8px #ffffffd9) drop-shadow(0 0 16px #f6e7c288)}}
+.add:hover svg{animation:none;background:#fff;color:var(--night)}
+.add:hover{color:#fff}
 .qty{display:inline-flex;align-items:center;gap:4px;color:var(--ivory)}
 .qty button{width:30px;height:32px;font-size:18px;line-height:1;color:var(--muted)}
 .qty button:hover{color:var(--gold)}

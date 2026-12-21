@@ -469,3 +469,15 @@ refresh()
   const watch=new ResizeObserver(layout);watch.observe(box);watch.observe(place)
   document.fonts?.ready.then(layout)
 }
+
+// Line illustrations draw themselves in the first time their page comes into view
+{
+  const art=document.querySelectorAll('.deco.draw')
+  if(!('IntersectionObserver' in window))art.forEach(el=>el.classList.add('on'))
+  else{
+    const seen=new IntersectionObserver(list=>{
+      for(const e of list)if(e.isIntersecting){e.target.classList.add('on');seen.unobserve(e.target)}
+    },{threshold:.35})
+    art.forEach(el=>seen.observe(el))
+  }
+}

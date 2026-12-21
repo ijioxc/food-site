@@ -124,6 +124,13 @@ html:lang(zh-Hant) .lang span:lang(zh-Hant),html:lang(en) .lang span:lang(en){co
 .deco--sorghum{top:6%;bottom:6%;left:calc((100% - var(--gap)) * 1.15 / 2.15);width:var(--gap)}
 .deco--aloe{right:0;top:calc(100% + 10px);width:clamp(72px,7vw,110px);height:clamp(96px,16vh,150px)}
 html.show-deco .deco{overflow:hidden;outline:1px dashed var(--accent);outline-offset:-1px;background-color:#b8862b1f}
+/* Line illustrations (illustrations/*.svg, inlined into index.html). The border is a mask so it repeats and takes the ink colour.
+   .draw slots draw their lines in, one stroke after another, when the page scrolls into view (menu.js adds .on). */
+.deco--border{background:currentColor;-webkit-mask:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img"%3E%3Cg stroke-width="1.6"%3E%3Cpath pathLength="1" d="M0 3C16 2.4 32 3.6 48 3"/%3E%3Cpath pathLength="1" d="M0 29C16 29.6 32 28.4 48 29"/%3E%3C/g%3E%3Cg stroke-width="1.4"%3E%3Cpath pathLength="1" d="M0 24.5Q6 17 12 8.5Q18 17 24 24.5Q30 17 36 8.5Q42 17 48 24.5"/%3E%3C/g%3E%3Cg stroke-width="1.2"%3E%3Cpath pathLength="1" d="M8.5 22.5L12 16.5L15.5 22.5M32.5 22.5L36 16.5L39.5 22.5"/%3E%3Cpath pathLength="1" d="M20.5 9.5L24 15.5L27.5 9.5M44.5 9.5L48 15.5M0 15.5L3.5 9.5"/%3E%3Cpath pathLength="1" d="M2 3.4l1.4 2.6M8 3.4l1.4 2.6M14 3.4l1.4 2.6M20 3.4l1.4 2.6M26 3.4l1.4 2.6M32 3.4l1.4 2.6M38 3.4l1.4 2.6M44 3.4l1.4 2.6"/%3E%3Cpath pathLength="1" d="M5 28.6l1.4-2.6M11 28.6l1.4-2.6M17 28.6l1.4-2.6M23 28.6l1.4-2.6M29 28.6l1.4-2.6M35 28.6l1.4-2.6M41 28.6l1.4-2.6M47 28.6l1.4-2.6"/%3E%3C/g%3E%3C/svg%3E') repeat-x left center/auto 100%;mask:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img"%3E%3Cg stroke-width="1.6"%3E%3Cpath pathLength="1" d="M0 3C16 2.4 32 3.6 48 3"/%3E%3Cpath pathLength="1" d="M0 29C16 29.6 32 28.4 48 29"/%3E%3C/g%3E%3Cg stroke-width="1.4"%3E%3Cpath pathLength="1" d="M0 24.5Q6 17 12 8.5Q18 17 24 24.5Q30 17 36 8.5Q42 17 48 24.5"/%3E%3C/g%3E%3Cg stroke-width="1.2"%3E%3Cpath pathLength="1" d="M8.5 22.5L12 16.5L15.5 22.5M32.5 22.5L36 16.5L39.5 22.5"/%3E%3Cpath pathLength="1" d="M20.5 9.5L24 15.5L27.5 9.5M44.5 9.5L48 15.5M0 15.5L3.5 9.5"/%3E%3Cpath pathLength="1" d="M2 3.4l1.4 2.6M8 3.4l1.4 2.6M14 3.4l1.4 2.6M20 3.4l1.4 2.6M26 3.4l1.4 2.6M32 3.4l1.4 2.6M38 3.4l1.4 2.6M44 3.4l1.4 2.6"/%3E%3Cpath pathLength="1" d="M5 28.6l1.4-2.6M11 28.6l1.4-2.6M17 28.6l1.4-2.6M23 28.6l1.4-2.6M29 28.6l1.4-2.6M35 28.6l1.4-2.6M41 28.6l1.4-2.6M47 28.6l1.4-2.6"/%3E%3C/g%3E%3C/svg%3E') repeat-x left center/auto 100%}
+.deco.draw path{stroke-dasharray:1 2;stroke-dashoffset:1.01}
+.deco.draw.on path{animation:deco-draw 1.1s cubic-bezier(.55,.1,.35,1) forwards;animation-delay:calc(var(--i)*1.6s + .2s)}
+@keyframes deco-draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.deco.draw path{stroke-dasharray:none;stroke-dashoffset:0;animation:none}}
 html.show-deco .deco:after{content:attr(class);position:absolute;left:4px;top:2px;font:10px/1.2 var(--body);color:var(--accent);white-space:nowrap}
 
 /* ---------- 1 · home ---------- */
@@ -273,6 +280,7 @@ html:lang(zh-Hant) .dropcap::first-letter{padding:.14em .18em;font:500 2.1em/1 v
 .map-box:hover .map,.map:focus{filter:none}
 blockquote p{max-width:26em;font:italic 400 clamp(17px,1.4vw,21px)/1.6 var(--roman);letter-spacing:.01em;color:var(--fg)}
 html:lang(zh-Hant) blockquote p{font:400 clamp(15px,1.2vw,17px)/1.9 var(--serif);letter-spacing:.06em}
+.story blockquote{padding-right:clamp(80px,8vw,124px)}
 blockquote footer{margin-top:12px;font-size:11px;color:var(--fg-3);letter-spacing:.24em;text-transform:uppercase}
 .facts{display:flex;flex-direction:column;border-top:1px solid var(--frame)}
 .facts>div{padding:clamp(12px,2.4vh,22px) 0;border-bottom:1px solid var(--rule)}

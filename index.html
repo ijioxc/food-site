@@ -19,7 +19,7 @@
 
 <!-- header: the name sits in the middle and splits the links in two; the bag is the only filled button -->
 <header class="top">
-<a class="quick" href="#menu" data-en="Menu">菜單</a><nav class="links" aria-label="頁面" data-en-label="Pages"><a href="#menu" data-en="Menu">菜單</a><a href="#guide" data-en="How to eat">怎麼吃</a></nav>
+<nav class="links" aria-label="頁面" data-en-label="Pages"><a href="#menu" data-en="Menu">菜單</a><a href="#guide" data-en="How to eat">怎麼吃</a></nav>
 <a class="brand" href="#home" aria-label="Likholele">Likholele</a>
 <div class="tools">
 <nav class="links" aria-label="店家" data-en-label="The restaurant"><a href="#about" data-en="About">關於我們</a><a href="#visit" data-en="Visit">找到我們</a></nav>
@@ -44,7 +44,7 @@
 <section class="page hero" id="home" aria-labelledby="mark">
 <!-- engraved pieces (ChatGPT, assets/raster): they sit in the empty corners of the cards, beside the line drawings -->
 <div class="cover-photo"><img src="4.jpg" fetchpriority="high" alt="" width="482" height="570"></div>
-<img class="cover-flower" src="assets/raster/gloriosa-side.webp" alt="">
+<img class="cover-flower" src="assets/raster/lily-corner.webp" alt="">
 <details class="atlas"><summary><span data-en="Map">地圖</span></summary></details>
 <div class="hero-map" aria-hidden="true">
 <svg id="africa"><defs><linearGradient id="flagline" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4f9c"/><stop offset=".22" stop-color="#2a4f9c"/><stop offset=".34" stop-color="#c9951c"/><stop offset=".5" stop-color="#9e1b2a"/><stop offset=".66" stop-color="#c9951c"/><stop offset=".78" stop-color="#2a4f9c"/><stop offset="1" stop-color="#2a4f9c"/></linearGradient><!-- hand-drawn: a slow wobble along the line, then a fine pencil grain on its edges --><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="7" result="wobble"/><feDisplacementMap in="SourceGraphic" in2="wobble" scale="6" xChannelSelector="R" yChannelSelector="G" result="drawn"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3" result="grain"/><feDisplacementMap in="drawn" in2="grain" scale="1.8" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="21" result="wobble"/><feDisplacementMap in="SourceGraphic" in2="wobble" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></defs><path id="sketch"/><path id="coast"/><path id="eswatini"/></svg>
@@ -60,7 +60,7 @@
 <!-- the name stands on one fine line; the lead and the link sit on it -->
 <div class="hero-line">
 <p class="lead" data-en="Home cooking from Eswatini, in southern Africa.">來自非洲南部史瓦帝尼的家常料理。</p>
-<a class="go" href="#menu" data-en="See the menu">看菜單</a>
+<a class="go" href="#menu"><span class="shield" aria-hidden="true"><i></i><i></i><img src="assets/raster/swazi-shield.webp" width="210" height="70" alt=""></span><span data-en="See the menu">看菜單</span></a>
 </div>
 </div>
 
@@ -117,11 +117,11 @@
 
 <!-- 4 · about: what the kitchen is for, and who supplies it -->
 <section class="page about" id="about" aria-labelledby="aboutTitle">
-<img class="art art--turaco" src="assets/raster/turaco.webp" width="467" height="560" alt="" aria-hidden="true" decoding="async">
+
 <img class="art art--basket" src="assets/raster/basket.webp" width="560" height="369" alt="" aria-hidden="true" loading="lazy" decoding="async">
 <div class="wrap page-body about-body">
 <div class="mission">
-<img class="art art--gloriosa-side" src="assets/raster/gloriosa-side.webp" width="560" height="335" alt="" aria-hidden="true" loading="lazy" decoding="async">
+<img class="art art--turaco" src="assets/raster/turaco-branch.webp" width="680" height="340" alt="" aria-hidden="true" decoding="async">
 <p class="eyebrow" data-en="Our mission">我們的使命</p>
 <h2 class="headline" id="aboutTitle" data-en="To put the taste of Eswatini on tables that have never heard of it.">把史瓦帝尼的味道，帶到從沒聽過它的餐桌。</h2>
 <p class="dropcap" data-en="We are a restaurant and event kitchen in Eswatini. Our food is not a trend and not a fusion: it is what people here have eaten for generations, made by hand, with fire and patience. We cook it in our dining room, carry it to weddings and festivals, and pack it so nothing is lost between a homestead in Eswatini and a table on the other side of the world.">我們是史瓦帝尼的一間餐廳，也是外燴廚房。這些菜不是潮流，也不是融合料理，而是這裡幾代人一直在吃的家常飯，用手、用火、花足時間做。我們在店裡煮，也送到婚禮和節慶現場，並仔細包裝，讓它從史瓦帝尼的農家到世界另一端的餐桌，味道都不走樣。</p>

@@ -514,10 +514,10 @@ refresh()
   const el=$('#flyer'),body=el.firstElementChild
   // [what it sits on, how far across, how far down, narrowest screen for it]; the first one visible at this screen size is used
   const perches={
-    home:[['.art--gloriosa',.74,.05],['#mark',.8,.22]],
+    home:[['.cover-flower',.16,.19],['#mark',.8,.22]],
     menu:[['.drinks-box',.14,0,861],['#menuTitle',1.22,1]],
     guide:[['.deco--pot',.14,.36]],
-    about:[['.art--basket',.72,.1],['.mission .eyebrow',.86,1.1]],
+    about:[['.art--turaco',.82,.13],['.mission .eyebrow',.86,1.1]],
     visit:[['.deco--aloe',.98,.42]]
   }
   let x=0,y=0,raf=0,page='',shown=false
@@ -528,7 +528,7 @@ refresh()
     for(const [sel,fx,fy,min=0] of perches[page]||[]){
       if(innerWidth<min)continue
       const r=$(sel)?.getBoundingClientRect()
-      if(r?.width)return spot(r,fx,fy)
+      if(r?.width&&getComputedStyle($(sel)).visibility!=="hidden")return spot(r,fx,fy)
     }
     return null
   }
@@ -536,7 +536,7 @@ refresh()
   function rest(){
     cancelAnimationFrame(raf);raf=0
     const p=perch();if(!p)return
-    ;[x,y]=p;put();el.dataset.pose='rest';body.style.transform=''
+    ;[x,y]=p;put();el.dataset.pose='rest';delete el.dataset.stroke;body.style.transform=''
   }
   // follow a path (k from 0 to 1 gives a point) for ms, then go on to the next leg
   function follow(path,ms,pose,next){
@@ -550,10 +550,11 @@ refresh()
       const bob=Math.sin(now/95)*size()*.13*Math.sin(k*Math.PI)
       x=nx;y=ny
       el.style.transform=`translate(${x.toFixed(1)}px,${(y+bob).toFixed(1)}px)`
-      const flap=.68+.32*Math.cos(now/38)
-      if(pose==='circle'){
-        if(dx||dy)body.style.transform=`rotate(${Math.atan2(dy,dx).toFixed(2)}rad) scaleY(${flap.toFixed(2)})`
-      }else body.style.transform=`scaleX(${goingLeft?-1:1}) rotate(-8deg) scaleY(${flap.toFixed(2)})`
+      // Register both poses at the thorax. Slow the wingbeat on approach.
+      const phase=(now-t0)/175 + .09*Math.sin((now-t0)/130) - .32*k**6
+      el.dataset.stroke=Math.cos(phase*2*Math.PI)>.12?'fold':'open'
+      const tilt=Math.max(-30,Math.min(30,Math.atan2(dy,Math.abs(dx)+.2)*32))
+      body.style.transform=`scaleX(${(pose==='circle'?dx<0:goingLeft)?-1:1}) rotate(${tilt}deg)`
       if(k<1)raf=requestAnimationFrame(step);else next()
     }
     raf=requestAnimationFrame(step)
@@ -569,6 +570,8 @@ refresh()
     const path=k=>{const u=1-k;return [u**3*ax+3*u*u*k*side+3*u*k*k*bx+k**3*bx,u**3*ay+3*u*u*k*(ay+(by-ay)*.4)+3*u*k*k*over+k**3*by]}
     follow(path,Math.max(700,Math.min(2100,d*1.7)),'travel',next)
   }
+  const atlas=document.querySelector('.atlas')
+  atlas.addEventListener('toggle',()=>{if(shown&&page==='home')calm.matches?rest():home()})
   const home=()=>{const p=perch();if(p)travel(p,rest)}
   function show(){
     if(shown)return

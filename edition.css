@@ -1,7 +1,7 @@
 :root{--paper:#f9f4e8;--wine:#7a1f2b;--blue:#1f3a5f;--ochre:#c8962e;--ink:#31221e;--flag:linear-gradient(var(--wine),var(--wine));scroll-snap-type:y proximity}
 body{--frame:#7a1f2b55;--rule:#7a1f2b33}
 .page{scroll-snap-stop:normal}
-.page:after,.top:before,.deco--maize,.deco--marula,.art--basket,.quick{display:none}
+.page:after,.top:before,.deco--maize,.deco--marula,.art--basket{display:none}
 .top:after{left:var(--edge);right:var(--edge);height:1px;border:0;background:var(--frame)}
 html[data-page=home] .top{background:var(--paper)}
 .top,.brand,.links,.title,.headline,.step-art:before,.name{color:var(--wine)}
@@ -21,7 +21,7 @@ html[data-page=home] .top{background:var(--paper)}
 .hero .place{grid-area:1/1;top:auto!important;left:auto!important;justify-self:center;align-self:end;margin:0 0 4vh 3vw;font-size:16px}
 .hero .place .flag{width:15px;height:10px}
 .atlas{align-self:end;justify-self:end;z-index:2;margin:0 2vw 3vh 0}
-.atlas summary,.quick{cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--wine)}
+.atlas summary{cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--wine)}
 .atlas summary{list-style:none;padding:10px}
 .atlas summary::-webkit-details-marker{display:none}
 .atlas summary:after{content:' ＋'}
@@ -30,7 +30,7 @@ html[data-page=home] .top{background:var(--paper)}
 .atlas[open]~.hero-map{display:block}
 .hero:has(.atlas[open]) :is(.cover-photo,.cover-flower){visibility:hidden}
 .about .art--turaco{top:auto;bottom:calc(var(--edge) + 2vh);width:min(9vw,14vh);left:8vw}
-@media(max-width:1100px){.quick{display:block}.top{display:flex;justify-content:space-between}.top>.links,.tools .links{display:none}}
+@media(max-width:1100px){.top{display:flex;justify-content:space-between}.top>.links,.tools .links{display:none}}
 @media(max-width:860px){
 .hero{grid-template-columns:100%;grid-template-rows:auto auto auto;align-content:center;row-gap:clamp(16px,3svh,36px);padding-block:calc(var(--head) + 32px) 32px}
 .hero-copy{grid-area:1/1;padding:0}
@@ -54,3 +54,49 @@ html[data-page=home] .top{background:var(--paper)}
 .hero-copy{padding-bottom:0}
 .deco--marula.pic{display:block}
 @media(max-width:860px){.hero .cover-flower{margin-bottom:1vh}}
+/* The emblem and its bilingual caption form a single link. */
+.hero .go,.hero .go:hover,.hero .go:focus-visible{background:none;color:var(--wine);border-radius:0;display:grid;justify-items:center;gap:3px;padding:0 8px}
+.hero .go .shield{width:clamp(156px,15vw,240px);aspect-ratio:3;position:relative;display:block}
+.hero .go>span[data-en]{border-bottom:1px solid var(--frame);padding:0 2px 3px}
+
+.hero .go:focus-visible{outline:2px solid var(--wine);outline-offset:6px}
+.hero-line{gap:2.6svh}
+.hero .cover-flower{width:min(92%,68svh);margin:0 0 max(2svh,calc((100svh - var(--head) - var(--edge) - min(69svh,48vw,720px)) / 2 - 4svh)) -1%;rotate:none}
+.about .mission .art--turaco{position:relative;display:block;left:auto;bottom:auto;width:min(62%,32svh,315px);height:auto;margin:0 0 2vh}
+@media(max-width:860px){
+ .hero .go .shield{width:min(39vw,18svh)}
+ .hero .go{gap:0}
+ .hero-line{gap:1.3svh}
+ .hero .cover-flower{width:min(92%,47svh);margin:0 0 -1.6svh 0;justify-self:center}
+ .about .mission .art--turaco{width:min(50%,20svh);margin:0 auto 10px}
+}
+@media(max-height:690px) and (max-width:860px){.hero{row-gap:16px;padding-block:calc(var(--head) + 20px) 30px}.cover-photo{height:34svh}.hero .cover-flower{width:41svh;max-width:90%}}
+/* Two registered views, folded and half-open, share a resting point. */
+#flyer .pose-circle{display:none}
+#flyer .pose-rest,#flyer .pose-travel{display:block;animation:none;bottom:auto;opacity:0;left:calc(-.59 * var(--w));top:calc(-.79 * var(--w));transform:scaleX(-1);transform-origin:center;width:calc(.89 * var(--w))}
+#flyer .pose-travel{transform:none;left:calc(-.61 * var(--w));top:calc(-.84 * var(--w));width:var(--w)}
+#flyer[data-stroke=fold] .pose-rest,#flyer[data-stroke=open] .pose-travel,#flyer[data-pose=rest] .pose-rest{opacity:1}
+#flyer[data-pose=rest] .flyer-body{transform:scaleX(-1)!important}
+@media(prefers-reduced-motion:no-preference){
+ #flyer[data-pose=rest] .pose-rest{animation:folded 5.8s steps(1,end) infinite}
+ #flyer[data-pose=rest] .pose-travel{animation:unfolded 5.8s steps(1,end) infinite}
+ @keyframes folded{0%,64%,72%,100%{opacity:1}60%,68%{opacity:0}}
+ @keyframes unfolded{0%,64%,72%,100%{opacity:0}60%,68%{opacity:1}}
+}
+/* The spear shafts pivot behind the hide. Keep the caption and shield still. */
+.shield img,.shield i{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shield img{clip-path:polygon(18.8% 50%,24% 37%,30% 23%,43% 12%,57% 12%,70% 23%,75% 37%,80.5% 50%,75% 63%,70% 77%,57% 90%,43% 90%,30% 77%,24% 63%)}
+.shield i{background:url('assets/raster/swazi-shield.webp') center/contain no-repeat;transition:rotate .52s cubic-bezier(.22,.7,.24,1)}
+.shield i:first-child{clip-path:polygon(0 32%,21.9% 32%,21.9% 39%,77.2% 39%,77.2% 32%,100% 32%,100% 49%,77.2% 49%,77.2% 45%,21.9% 45%,21.9% 49%,8% 49%,6% 62%,0 62%);--turn:10deg}
+.shield i:nth-child(2){clip-path:polygon(0 80%,0 62%,6% 62%,8% 50%,21.9% 50%,21.9% 55%,77.2% 55%,77.2% 50%,100% 50%,100% 67%,77.2% 67%,77.2% 61%,21.9% 61%,21.9% 80%);--turn:-10deg}
+.shield i:after{content:"";position:absolute;left:20%;right:20%;top:40%;height:4%;background:#c8962e;border-block:.5px solid #51301c}
+.shield i:nth-child(2):after{top:56%}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .hero .go:is(:hover,:focus-visible) .shield i{rotate:var(--turn)}
+}
+@media(max-width:860px){
+ :root{scroll-snap-type:y mandatory}
+ .page{scroll-snap-stop:always}
+ dialog{overscroll-behavior-y:contain;overflow-y:auto}
+}
+@media(max-height:560px){:root{scroll-snap-type:y proximity}}

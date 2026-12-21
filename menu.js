@@ -1,5 +1,5 @@
-const food=[['白玉米粥','Liphalishi','玉米粉加水慢煮，攪到細緻滑順。味道清淡，適合搭配烤肉。',80],['玉米燉豆','Umncushu','玉米粒和豆子一起燉到湯汁濃稠，每一口都嚐得到穀物的甜味。',150],['炭烤雞','Chicken Dust','雞肉在炭火上烤出焦香，外皮微脆，撕開後還留著肉汁。',220],['玉米麵包','Sikhwa Sembila','趁熱撕開，鬆軟的麵包帶著淡淡玉米香，適合沾著燉豆的湯汁吃。',90],
- ['玉米酸飲','Emahewu','玉米粥輕微發酵，微酸冰涼。',60],['馬魯拉果酒','Buganu','馬魯拉果釀的傳統果酒，果香帶微酸。',180]]
+const food=[['白玉米粥','Liphalishi','石磨玉米粉慢火煮到滑順。在史瓦帝尼，其他菜都擺在它旁邊。',45],['玉米燉豆','Umncushu','整顆玉米粒和豆子一起燉上幾個小時，燉到湯汁濃稠帶甜。',80],['炭烤雞','Chicken Dust','雞肉在炭火上烤出焦香，外皮微脆，撕開後還留著肉汁。',120],['玉米麵包','Sikhwa Sembila','趁熱撕開，鬆軟的麵包帶著淡淡玉米香，適合沾著燉豆的湯汁吃。',50],
+ ['玉米酸飲','Emahewu','玉米粥輕微發酵，微酸冰涼。',30],['馬魯拉果酒','Buganu','馬魯拉果釀的傳統果酒，果香帶微酸。',95]]
 const dishCount=4
 const $ = selector => document.querySelector(selector)
 const $$ = selector => [...document.querySelectorAll(selector)]
@@ -13,8 +13,8 @@ try {
 } catch {}
 const tags=[['主食','Staple'],['適合分食','For sharing'],['炭火現烤','Charcoal-grilled'],['沾湯汁','For dipping'],['無酒精','Alcohol-free'],['水果酒','Fruit wine']]
 const english=[
- ['Maize porridge','Finely ground maize simmered until silky smooth. Its mild flavour pairs well with grilled meat.'],
- ['Samp and beans','Maize and beans simmer together until the broth thickens and the grain tastes sweet.'],
+ ['Maize porridge','Stone-ground maize, simmered slow until silken. Everything else is served beside it.'],
+ ['Samp and beans','Whole maize kernels and beans cooked down for hours, until the broth turns thick and sweet.'],
  ['Charcoal chicken','Flame-grilled chicken with crisp, smoky skin and juicy meat.'],
  ['Maize bread','Tear this tender bread while warm and use it to soak up the bean broth.'],
  ['Maize drink','Lightly fermented, served cold.'],
@@ -38,12 +38,12 @@ const zhTitle=new Map($$('[data-en-title]').map(el=>[el,el.title]))
 // English first; Chinese is one tap away and remembered
 const lang={value:'en'},currency=radio('currency')
 const prefsKey='likholele:prefs:2'
-let fx={rate:0.53546,date:'2026-12-21'}
+let fx={rate:1.86755,date:'2026-12-21'} // prices are set in lilangeni; this is TWD per SZL
 const t=(zh,en)=>lang.value==='en'?en:zh
 const sz=()=>currency.value==='SZL'
 const nameOf=i=>t(food[i][0],english[i][0])
-const unit=i=>Math.round(food[i][3]*(sz()?fx.rate:1)*100)
-const money=cents=>(sz()?'SZL ':'NT$ ')+(cents/100).toLocaleString('en-US',{minimumFractionDigits:sz()?2:0,maximumFractionDigits:2})
+const unit=i=>Math.round(food[i][3]*(sz()?1:fx.rate)*100)
+const money=cents=>(sz()?'SZL ':'NT$ ')+(cents/100).toLocaleString('en-US',{minimumFractionDigits:sz()?0:2,maximumFractionDigits:2})
 const sum=()=>quantities.reduce((a,n,i)=>a+n*unit(i),0)
 const total=()=>quantities.reduce((a,b)=>a+b,0)
 let confirmed=false
@@ -54,7 +54,7 @@ function sync(){
   for(const [el,label] of zhLabel)el.setAttribute('aria-label',t(label,el.dataset.enLabel))
   for(const [el,title] of zhTitle)el.title=t(title,el.dataset.enTitle)
   $('#lang').ariaLabel=t('切換成英文','Switch to Chinese')
-  $('#rate').innerHTML=t('示意價格','Sample prices')+(sz()?' · 1 TWD ≈ '+fx.rate.toFixed(5)+' SZL · '+fx.date+' · <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a>':'')
+  $('#rate').innerHTML=t('示意價格','Sample prices')+(!sz()?' · 1 SZL ≈ '+fx.rate.toFixed(4)+' TWD · '+fx.date+' · <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a>':'')
   $('#pairPrice').textContent=money(unit(0)+unit(2))
   render()
   if(sheet.open)review(confirmed)
@@ -65,17 +65,17 @@ function valid(x){
 try{
   const prefs=JSON.parse(localStorage.getItem(prefsKey)||'{}')
   if(prefs.lang==='zh-Hant')lang.value='zh-Hant'
-  if(prefs.currency==='SZL')currency.value='SZL'
-  const cached=JSON.parse(localStorage.getItem('likholele:fx'))
+  if(prefs.currency==='TWD')currency.value='TWD'
+  const cached=JSON.parse(localStorage.getItem('likholele:fx:2'))
   if(valid(cached))fx=cached
 }catch{}
 async function refresh(){
-  if(!sz()||fx.date>=new Date().toISOString().slice(0,10))return
+  if(sz()||fx.date>=new Date().toISOString().slice(0,10))return
   try{
-    const data=await (await fetch('https://open.er-api.com/v6/latest/TWD')).json()
-    const next={rate:data.rates.SZL,date:new Date(data.time_last_update_unix*1000).toISOString().slice(0,10)}
-    if(data.base_code!=='TWD'||!valid(next))return
-    localStorage.setItem('likholele:fx',JSON.stringify(next))
+    const data=await (await fetch('https://open.er-api.com/v6/latest/SZL')).json()
+    const next={rate:data.rates.TWD,date:new Date(data.time_last_update_unix*1000).toISOString().slice(0,10)}
+    if(data.base_code!=='SZL'||!valid(next))return
+    localStorage.setItem('likholele:fx:2',JSON.stringify(next))
     if(!sheet.open){fx=next;sync()}
   }catch{}
 }

@@ -7,6 +7,7 @@ try {
   const saved = JSON.parse(localStorage.getItem(storageKey))
   if (Array.isArray(saved) && saved.length===food.length && saved.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=99)) quantities=saved
 } catch {}
+const tags=[['主食','Staple'],['適合分食','For sharing'],['炭火現烤','Charcoal-grilled'],['沾湯汁','For dipping']]
 const english=[
  ['Maize porridge','Finely ground maize simmered until silky smooth. Its mild flavour pairs well with grilled meat.'],
  ['Samp and beans','Maize and beans simmer together until the broth thickens and the grain tastes sweet.'],
@@ -18,7 +19,7 @@ const copy={
  '#langLegend':'Language','#curLegend':'Currency',
  'label:has([value=TWD]) span':'TWD','label:has([value=SZL]) span':'SZL',
  '#address':'Bhunu Mall, Manzini, Eswatini','#footAddress':'Bhunu Mall, Manzini, Eswatini','#mapLink':'View on map','#footTag':'A taste of Eswatini',
- 'h1':'A taste of Eswatini','.hero p':'Maize is a staple in Eswatini, in southern Africa. Start with smooth maize porridge and smoky grilled chicken.',
+ 'h1':'A taste of Eswatini','.hero .lead':'Maize is a staple in Eswatini, in southern Africa. Start with smooth maize porridge and smoky grilled chicken.',
  '.primary':'Start your order','.more':'What goes together?', '#menu h2':'Four local dishes',
  '#guide h2':'What goes together?', '.steps li:nth-child(1) h3':'Porridge and chicken',
  '.steps li:nth-child(1) p':'Follow a bite of crisp chicken skin with a spoonful of warm porridge. The mild maize brings out the smoky flavour.',
@@ -26,7 +27,7 @@ const copy={
  '.steps li:nth-child(2) p':'Pass a bowl around the table. The beans soften as they cook, while the maize keeps a little bite.',
  '.steps li:nth-child(3) h3':'Finish with maize bread',
  '.steps li:nth-child(3) p':'Tear off a warm piece of bread and soak up the last of the rich bean broth.',
- '#toTop':'Back to top'
+ '#pairTitle':'Porridge + chicken','#toTop':'Back to top'
 }
 const original=Object.fromEntries(Object.keys(copy).map(k=>[k,$(k).innerHTML]))
 const radio=name=>({
@@ -46,15 +47,17 @@ function sync(){
   document.documentElement.lang=lang.value
   document.title=t('Likholele｜史瓦帝尼餐桌','Likholele | A taste of Eswatini')
   for(const k in copy)$(k).innerHTML=t(original[k],copy[k])
-  $('#prefsLabel').textContent=t('繁中','EN')+' '+currency.value
-  $('.prefs-toggle').ariaLabel=t('語言與幣別','Language and currency')+'：'+$('#prefsLabel').textContent
+  $('#prefsLabel').textContent=t('繁中','English')
+  $('.prefs-toggle').ariaLabel=t('語言：繁體中文','Language: English')
   $('.hero-photo img').alt=t('把玉米粉撒進炭火上的大鍋','Maize meal poured into a pot over a fire')
   $('#close').ariaLabel=t('關閉','Close')
   $('.bag').ariaLabel=t('開啟點餐袋','Open bag')
   $('#menu small').textContent=t('示意價格','Sample prices')+' · '+currency.value
   $('#rate').hidden=!sz()
   $('#rate').innerHTML=t('史瓦帝尼里蘭吉尼','Swazi lilangeni')+' · 1 TWD ≈ '+fx.rate.toFixed(5)+' SZL · '+fx.date+' UTC · <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a>'
-  $('#pair').textContent=t('加入這兩道','Add both')+' · '+money(unit(0)+unit(2))
+  $('#heroTag').textContent=t(`白玉米粥 · ${money(unit(0))} 起`,`Maize porridge · from ${money(unit(0))}`)
+  $('#pairPrice').textContent=money(unit(0)+unit(2))
+  $('#pair').textContent=t('加入這兩道','Add both')
   render()
   if(sheet.open)review(confirmed)
 }
@@ -78,14 +81,14 @@ async function refresh(){
     if(!sheet.open){fx=next;sync()}
   }catch{}
 }
-for(const input of document.querySelectorAll('#prefs input'))input.onchange=()=>{
+for(const input of document.querySelectorAll('[name=language],[name=currency]'))input.onchange=()=>{
   try{localStorage.setItem('likholele:prefs',JSON.stringify({lang:lang.value,currency:currency.value}))}catch{}
   sync();refresh()
 }
 function controls(i){
   const n=quantities[i], name=nameOf(i)
   return n ? `<div class="qty"><button data-index="${i}" data-step="-1" aria-label="${t('減少','Remove ')}${name}">−</button><span>${n}</span><button data-index="${i}" data-step="1" aria-label="${t('增加','Add ')}${name}" ${n===99?'disabled':''}>＋</button></div>`
-    : `<button class="add" data-index="${i}" data-step="1" aria-label="${t('加入','Add ')}${name}">${t('＋ 加入','＋ Add')}</button>`
+    : `<button class="add" data-index="${i}" data-step="1" aria-label="${t('加入','Add ')}${name}">${t('＋ 加入點餐袋','＋ Add to bag')}</button>`
 }
 function render(){
   const count=quantities.reduce((a,b)=>a+b,0)
@@ -96,8 +99,8 @@ function render(){
   $('#checkout').ariaLabel=`${t('查看點餐袋','View bag')}，${count}，${money(sum())}`
   $('#pair').disabled=quantities[0]>=99||quantities[2]>=99
   $('#dishes').innerHTML=food.map(([name,en,desc,price],i)=>`
-    <article><div class="photo"><img src="${i}.jpg" alt="${nameOf(i)}" loading="lazy"><span class="price">${money(unit(i))}</span></div>
-    <h3>${nameOf(i)}</h3><div class="local" lang="ss">${en}</div>
+    <article><div class="photo"><img src="${i}.jpg" alt="${nameOf(i)}" loading="lazy"><span class="tag">${t(...tags[i])}</span></div>
+    <div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div><div class="local" lang="ss">${en}</div>
     <p>${t(desc,english[i][1])}</p><div class="order">${controls(i)}</div></article>`).join('')
 }
 function review(done=false){

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#31271f">
+<meta name="theme-color" content="#2b221b">
 <title>Likholele | A taste of Eswatini</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Crect width='30' height='20' fill='%233e5eb9'/%3E%3Crect y='3.75' width='30' height='12.5' fill='%23ffd900'/%3E%3Crect y='5' width='30' height='10' fill='%23b10c0c'/%3E%3Cpath d='M8 10c2.6-3.4 11.4-3.4 14 0-2.6 3.4-11.4 3.4-14 0z' fill='%23fff'/%3E%3Cpath d='M8 10c2.6-3.4 7-3.4 7-3.4v6.8s-4.4 0-7-3.4z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,10 +15,13 @@
 <body>
 <!-- the flag of Eswatini, drawn once and reused in small places -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#3e5eb9"/><rect y="3.75" width="30" height="12.5" fill="#ffd900"/><rect y="5" width="30" height="10" fill="#b10c0c"/><path d="M5 10h20" stroke="#ffd900" stroke-width=".7"/><path d="M8 10c2.6-3.4 11.4-3.4 14 0-2.6 3.4-11.4 3.4-14 0z" fill="#fff"/><path d="M8 10c2.6-3.4 7-3.4 7-3.4v6.8s-4.4 0-7-3.4z" fill="#000"/></symbol></svg>
+
+<!-- header: the name sits in the middle and splits the links in two; the bag is the only filled button -->
 <header class="top">
+<nav class="links" aria-label="頁面" data-en-label="Pages"><a href="#menu" data-en="Menu">菜單</a><a href="#guide" data-en="How to eat">怎麼吃</a></nav>
 <a class="brand" href="#home" aria-label="Likholele">Likholele</a>
-<nav class="links"><a href="#menu" data-en="Menu">菜單</a><a href="#guide" data-en="How to eat">怎麼吃</a><a href="#about" data-en="About">關於我們</a><a href="#visit" data-en="Visit">找到我們</a></nav>
 <div class="tools">
+<nav class="links" aria-label="店家" data-en-label="The restaurant"><a href="#about" data-en="About">關於我們</a><a href="#visit" data-en="Visit">找到我們</a></nav>
 <fieldset class="cur"><legend data-en="Currency">幣別</legend>
 <label title="新台幣 TWD" data-en-title="New Taiwan dollar (TWD)"><input type="radio" name="currency" value="TWD"><span>NT$</span></label>
 <label title="史瓦帝尼里蘭吉尼 SZL" data-en-title="Swazi lilangeni (SZL)"><input type="radio" name="currency" value="SZL" checked><span>E</span></label></fieldset>
@@ -28,7 +31,7 @@
 </header>
 
 <main>
-<!-- 1 · home: Africa in one white line; Eswatini, drawn to its real shape, lights up -->
+<!-- 1 · home: the cover, on the dark ground. Africa in one line; Eswatini, drawn to its real shape, lights up -->
 <section class="page hero" id="home" aria-labelledby="mark">
 <div class="hero-map" aria-hidden="true">
 <svg id="africa"><defs><linearGradient id="flagline" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8193b8"/><stop offset=".22" stop-color="#8193b8"/><stop offset=".34" stop-color="#c99a2e"/><stop offset=".5" stop-color="#a8434f"/><stop offset=".66" stop-color="#c99a2e"/><stop offset=".78" stop-color="#8193b8"/><stop offset="1" stop-color="#8193b8"/></linearGradient><!-- hand-drawn: a slow wobble along the line, then a fine pencil grain on its edges --><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="7" result="wobble"/><feDisplacementMap in="SourceGraphic" in2="wobble" scale="6" xChannelSelector="R" yChannelSelector="G" result="drawn"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3" result="grain"/><feDisplacementMap in="drawn" in2="grain" scale="1.8" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="21" result="wobble"/><feDisplacementMap in="SourceGraphic" in2="wobble" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></defs><path id="sketch"/><path id="coast"/><path id="eswatini"/></svg>
@@ -37,17 +40,31 @@
 <a class="place" id="place" href="https://www.google.com/maps/search/?api=1&amp;query=Bhunu+Mall%2C+Manzini%2C+Eswatini" target="_blank" rel="noopener"><svg class="flag" aria-hidden="true"><use href="#flag"/></svg><span data-en="Eswatini · Manzini">史瓦帝尼 · 曼齊尼</span></a>
 <div class="hero-copy">
 <h1 class="mark" id="mark">Likholele</h1>
+<!-- the name stands on one fine line; the lead and the link sit on it -->
+<div class="hero-line">
 <p class="lead" data-en="Home cooking from Eswatini, in southern Africa.">來自非洲南部史瓦帝尼的家常料理。</p>
 <a class="go" href="#menu" data-en="See the menu">看菜單</a>
 </div>
+</div>
+<div class="deco deco--border deco--hero" aria-hidden="true"></div>
 </section>
 
-<!-- 2 · menu: every dish on one screen, a cart runs along the bottom -->
+<!-- 2 · menu: a printed card. Four plates as a text list, the drinks in a framed box, a cart runs along the bottom -->
 <section class="page menu" id="menu" aria-labelledby="menuTitle">
-<div class="wrap menu-body">
-<div class="menu-head"><div class="menu-title"><h2 id="menuTitle" data-en="Menu">菜單</h2><p class="menu-sub" data-en="Four dishes that hold a country. Cooked from scratch every morning, served the way it is eaten at home.">撐起一個國家的四道菜。每天早上從頭煮起，照家裡的吃法上桌。</p></div><small id="rate"></small></div>
+<div class="wrap page-body menu-body">
+<div class="menu-head">
+<h2 class="title" id="menuTitle" data-en="Menu">菜單</h2>
+<p class="menu-sub" data-en="Four dishes that hold a country. Cooked from scratch every morning, served the way it is eaten at home.">撐起一個國家的四道菜。每天早上從頭煮起，照家裡的吃法上桌。</p>
+<small id="rate"></small>
+</div>
+<div class="menu-grid">
 <div id="dishes" class="dishes"></div>
+<div class="drinks-box">
 <div id="drinks" class="drinks"></div>
+<div class="deco deco--marula" aria-hidden="true"></div>
+</div>
+</div>
+<div class="deco deco--maize" aria-hidden="true"></div>
 </div>
 <div class="lane">
 <div class="wrap lane-body">
@@ -58,33 +75,38 @@
 </div>
 </section>
 
-<!-- 3 · how to eat -->
+<!-- 3 · how to eat: three steps, each held up by a large numeral -->
 <section class="page guide" id="guide" aria-labelledby="guideTitle">
-<div class="wrap guide-body">
+<div class="wrap page-body guide-body">
 <div class="guide-head">
-<h2 id="guideTitle" data-en="Never eaten Eswatini food? Start here.">沒吃過史瓦帝尼菜？從這裡開始</h2>
+<p class="eyebrow" data-en="First time">第一次來</p>
+<h2 class="headline" id="guideTitle" data-en="Never eaten Eswatini food? Start here.">沒吃過史瓦帝尼菜？從這裡開始</h2>
 <p data-en="Nothing on this menu is difficult: maize, beans, chicken and fire, the everyday food of the kingdom. Here is the order we would send a first-timer in.">菜單上沒有難懂的菜，就是玉米、豆子、雞肉和炭火，這個王國的日常飯菜。第一次來，照這個順序吃。</p>
 </div>
 <ol class="steps">
-<li><img src="2.jpg" alt="" loading="lazy"><h3 data-en="Start with liphalishi and chicken dust">先吃玉米粥配炭烤雞</h3><p data-en="The gentlest introduction: soft maize porridge with fire-grilled chicken. Eat them together, one spoon of each.">最溫和的入門。兩樣一起吃，一口粥、一口雞。</p></li>
-<li><img src="1.jpg" alt="" loading="lazy"><h3 data-en="Then add umncushu">再加一碗玉米燉豆</h3><p data-en="Heartier and deeper, and the dish most households cook for a crowd.">湯汁濃稠帶甜，比較飽足，也是家裡請客最常煮的一道。</p></li>
-<li><img src="3.jpg" alt="" loading="lazy"><h3 data-en="Finish with sikhwa sembila">最後用玉米麵包收尾</h3><p data-en="Torn by hand and dipped into whatever is left on the plate. Warm, it is the best thing on the table.">用手撕開，沾盤底剩下的湯汁。趁熱最好吃。</p></li>
+<li><div class="step-art"><img src="2.jpg" alt="" loading="lazy"></div><h3 data-en="Start with liphalishi and chicken dust">先吃玉米粥配炭烤雞</h3><p data-en="The gentlest introduction: soft maize porridge with fire-grilled chicken. Eat them together, one spoon of each.">最溫和的入門。兩樣一起吃，一口粥、一口雞。</p></li>
+<li><div class="step-art"><img src="1.jpg" alt="" loading="lazy"></div><h3 data-en="Then add umncushu">再加一碗玉米燉豆</h3><p data-en="Heartier and deeper, and the dish most households cook for a crowd.">湯汁濃稠帶甜，比較飽足，也是家裡請客最常煮的一道。</p></li>
+<li><div class="step-art"><img src="3.jpg" alt="" loading="lazy"></div><h3 data-en="Finish with sikhwa sembila">最後用玉米麵包收尾</h3><p data-en="Torn by hand and dipped into whatever is left on the plate. Warm, it is the best thing on the table.">用手撕開，沾盤底剩下的湯汁。趁熱最好吃。</p></li>
 </ol>
 <div class="combo">
+<div class="combo-photos" aria-hidden="true"><img src="0.jpg" alt="" loading="lazy"><img src="2.jpg" alt="" loading="lazy"></div>
 <p><span id="pairTitle" data-en="First visit? Porridge + charcoal chicken">第一次來，點玉米粥＋炭烤雞</span> <em id="pairPrice">NT$ 300</em></p>
-<button id="pair" class="go" data-en="Add both">兩道都加入</button>
+<button id="pair" class="btn" data-en="Add both">兩道都加入</button>
 </div>
+<div class="deco deco--pot" aria-hidden="true"></div>
 </div>
 </section>
 
 <!-- 4 · about: what the kitchen is for, and who supplies it -->
 <section class="page about" id="about" aria-labelledby="aboutTitle">
-<div class="wrap about-body">
+<div class="wrap page-body about-body">
 <div class="mission">
 <p class="eyebrow" data-en="Our mission">我們的使命</p>
-<h2 id="aboutTitle" data-en="To put the taste of Eswatini on tables that have never heard of it.">把史瓦帝尼的味道，帶到從沒聽過它的餐桌。</h2>
-<p data-en="We are a restaurant and event kitchen in Eswatini. Our food is not a trend and not a fusion: it is what people here have eaten for generations, made by hand, with fire and patience. We cook it in our dining room, carry it to weddings and festivals, and pack it so nothing is lost between a homestead in Eswatini and a table on the other side of the world.">我們是史瓦帝尼的一間餐廳，也是外燴廚房。這些菜不是潮流，也不是融合料理，而是這裡幾代人一直在吃的家常飯，用手、用火、花足時間做。我們在店裡煮，也送到婚禮和節慶現場，並仔細包裝，讓它從史瓦帝尼的農家到世界另一端的餐桌，味道都不走樣。</p>
+<h2 class="headline" id="aboutTitle" data-en="To put the taste of Eswatini on tables that have never heard of it.">把史瓦帝尼的味道，帶到從沒聽過它的餐桌。</h2>
+<p class="dropcap" data-en="We are a restaurant and event kitchen in Eswatini. Our food is not a trend and not a fusion: it is what people here have eaten for generations, made by hand, with fire and patience. We cook it in our dining room, carry it to weddings and festivals, and pack it so nothing is lost between a homestead in Eswatini and a table on the other side of the world.">我們是史瓦帝尼的一間餐廳，也是外燴廚房。這些菜不是潮流，也不是融合料理，而是這裡幾代人一直在吃的家常飯，用手、用火、花足時間做。我們在店裡煮，也送到婚禮和節慶現場，並仔細包裝，讓它從史瓦帝尼的農家到世界另一端的餐桌，味道都不走樣。</p>
 </div>
+<!-- the gap between the two columns is kept for a tall sorghum stalk -->
+<div class="deco deco--sorghum" aria-hidden="true"></div>
 <div class="partners">
 <p class="eyebrow" data-en="Partners">合作夥伴</p>
 <p class="partners-lead" data-en="Both suppliers are national bodies with standards to answer to, so every batch we cook can be traced back to the farm and abattoir it came from.">兩家供應商都是有國家標準把關的機構，每一批食材都能追溯到來源農場和屠宰場。</p>
@@ -98,11 +120,14 @@
 
 <!-- 5 · visit -->
 <section class="page visit" id="visit" aria-labelledby="visitTitle">
-<div class="wrap visit-body">
+<div class="wrap page-body visit-body">
 <div class="story">
-<h2 id="visitTitle" data-en="Find us">找到我們</h2>
+<h2 class="title" id="visitTitle" data-en="Find us">找到我們</h2>
+<div class="map-box">
 <!-- a plain Google Maps embed: no API key, nothing to set up -->
 <iframe class="map" src="https://maps.google.com/maps?q=Bhunu%20Mall%2C%20Manzini%2C%20Eswatini&amp;z=15&amp;output=embed" title="Bhunu Mall, Manzini" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+<div class="deco deco--aloe" aria-hidden="true"></div>
+</div>
 <blockquote>
 <p data-en="“In Manzini, my family cooked a big pot of maize porridge every day. I opened this place so anyone walking past could sit down for a bowl too.”">「在曼齊尼，我們家每天都煮一大鍋玉米粥。開這間店，是想讓路過的人也坐下來吃一碗。」</p>
 <footer data-en="The owner">店主</footer>
@@ -112,11 +137,14 @@
 <div><dt data-en="Address">地址</dt><dd><address data-en="Bhunu Mall, Manzini, Eswatini">Bhunu Mall，史瓦帝尼曼齊尼</address><a href="https://www.google.com/maps/search/?api=1&amp;query=Bhunu+Mall%2C+Manzini%2C+Eswatini" target="_blank" rel="noopener" data-en="Open in Google Maps">在 Google 地圖開啟</a></dd></div>
 <div><dt data-en="Hours">營業時間</dt><dd data-en="Tue–Sun 11:00–21:00 <small>(sample)</small>">週二至週日 11:00–21:00 <small>（示意）</small></dd></div>
 <div><dt data-en="Ordering">點餐</dt><dd data-en="Pick your dishes here and show the order to staff. Nothing is sent or paid online.">在這裡選好餐點，出示給店員。網站不會送出訂單或付款。</dd></div>
-<!-- booking is not live yet: the button is a placeholder, wired up later via #book -->
+<!-- booking is not live yet: the stamp is a placeholder, wired up later via #book -->
 <div><dt data-en="Reservations">訂位</dt><dd><span data-en="Tell us what you don't eat when you book, and the kitchen will cook around it.">訂位時告訴我們你不吃什麼，廚房會幫你調整。</span><button class="book" id="book" disabled data-en="Book a table · coming soon">線上訂位 · 即將開放</button></dd></div>
 </dl>
 </div>
-<p class="wrap colophon"><svg class="flag" aria-hidden="true"><use href="#flag"/></svg><span data-en="Likholele · A taste of Eswatini">Likholele · 史瓦帝尼餐桌</span><a href="#home" data-en="Back to top">回到頂端</a></p>
+<footer class="colophon">
+<div class="deco deco--border deco--foot" aria-hidden="true"></div>
+<p class="wrap colophon-body"><svg class="flag" aria-hidden="true"><use href="#flag"/></svg><span data-en="Likholele · A taste of Eswatini">Likholele · 史瓦帝尼餐桌</span><a href="#home" data-en="Back to top">回到頂端</a></p>
+</footer>
 </section>
 </main>
 

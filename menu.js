@@ -24,6 +24,8 @@ const english=[
 const palettes=[['#efe6d2','#d8ccb0','#f7f1e3'],['#c9a15a','#8a5a3a','#e0c070'],['#c0703a','#e09a50','#9a5226'],['#e8c77a','#c89a4a','#f3dfa6'],['#e9e2cf','#cfc3a4','#bfae86'],['#c9a24a','#e0bc5a','#9a7a32']]
 // photos: 0–3.jpg are the dishes, 4.jpg is spare, so the drinks use 5.jpg and 6.jpg
 const photo=i=>`${i<dishCount?i:i+1}.jpg`
+// ?deco in the address outlines the empty illustration slots, to line up artwork
+if(/[?&]deco\b/.test(location.search))document.documentElement.classList.add('show-deco')
 const calm=matchMedia('(prefers-reduced-motion:reduce)')
 const fine=matchMedia('(hover:hover) and (pointer:fine)')
 
@@ -88,7 +90,7 @@ $('#lang').onclick=()=>{lang.value=lang.value==='en'?'zh-Hant':'en';savePrefs()}
 function controls(i){
   const n=quantities[i], name=nameOf(i)
   return n ? `<div class="qty"><button data-index="${i}" data-step="-1" aria-label="${t('減少','Remove ')}${name}">−</button><span>${n}</span><button data-index="${i}" data-step="1" aria-label="${t('增加','Add ')}${name}" ${n===99?'disabled':''}>＋</button></div>`
-    : `<button class="add" data-index="${i}" data-step="1" aria-label="${t('加入','Add ')}${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${t('加入','Add')}</button>`
+    : `<button class="add" data-index="${i}" data-step="1" aria-label="${t('加入','Add ')}${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="add-label">${t('加入','Add')}</span></button>`
 }
 function render(){
   const count=total()
@@ -99,12 +101,15 @@ function render(){
     :t('餓了嗎？點 ＋','Hungry? Tap +')
   $('#checkout').ariaLabel=count?`${t('查看點餐袋','View bag')}, ${count}, ${money(sum())}`:t('點餐袋是空的','Your bag is empty')
   $('#pair').disabled=quantities[0]>=99||quantities[2]>=99
+  // a text-first list: arch photo, then a small tag, the name and price on one line, the local name, a line or two, and the add button
   $('#dishes').innerHTML=food.slice(0,dishCount).map(([,local,desc],i)=>`
-    <article class="card"><div class="photo" data-photo="${i}"><img src="${photo(i)}" alt="${nameOf(i)}"></div>
+    <article class="dish"><div class="photo" data-photo="${i}"><img src="${photo(i)}" alt="${nameOf(i)}"></div>
+    <div class="dish-text"><span class="tag">${t(...tags[i])}</span>
     <div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div>
     <span class="local" lang="ss">${local}</span>
-    <p class="desc">${t(desc,english[i][1])}</p><div class="order">${controls(i)}</div></article>`).join('')
-  $('#drinks').innerHTML=`<p class="drinks-head"><strong>${t('飲品','Drinks')}</strong><small>${t('禁止酒駕 · 飲酒過量，有害健康','No drink-driving · 18+ only')}</small></p>`+
+    <p class="desc">${t(desc,english[i][1])}</p><div class="order">${controls(i)}</div></div></article>`).join('')
+  // the drinks sit in their own framed box; the drinking warning stays under the heading on every screen size
+  $('#drinks').innerHTML=`<div class="drinks-head"><h3 class="title">${t('飲品','Drinks')}</h3><small>${t('禁止酒駕 · 飲酒過量，有害健康','No drink-driving · 18+ only')}</small></div>`+
     food.slice(dishCount).map(([,local,desc],k)=>{const i=dishCount+k;return `
     <div class="drink"><div class="photo" data-photo="${i}"><img src="${photo(i)}" alt="${nameOf(i)}"></div><div class="name"><h3>${nameOf(i)}</h3><span class="price">${money(unit(i))}</span></div>
     <p class="drink-sub"><span lang="ss">${local}</span> · ${t(desc,english[i][1])}</p>

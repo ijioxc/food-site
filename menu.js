@@ -178,6 +178,7 @@ document.addEventListener('click',e=>{
 const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},visible(){return false}}
 {
   const cv=$('#lane'),g=cv.getContext('2d'),bubble=$('#checkout')
+  const INK='#2b221b'
   const COL={c:'#c8b38a',d:'#8f7a55',k:'#7a4a2c',h:'#1b1716',e:'#2f6b4f',w:'#efe7da',n:'#6b4a2e',s:'#3e5eb9',y:'#f2c230',r:'#b5262a',g:'#c9a45c',o:'#9e9483'}
   const body=['..ccccc....','..cccccddd.','..kkkkk....','..kkkkhk...','..kkkkkk...','...kkkk....','..ewwwe....','.eeeeeeeekk','.eeeeeee...','.eeeeeee...','.eeeeeee...','..wwwww....','..wwwww....']
   const legs=[['..ww.ww....','..ww..ww...','.ww....ww..','.nn....nn..'],['..wwww.....','...www.....','...www.....','...nnnn....']]
@@ -207,25 +208,28 @@ const lane={cells:[],shown:0,pending:0,flying:0,refill(){},point(){},bump(){},vi
   const ground=()=>H-p*2
   const top=()=>ground()-17*p
   const lift=now=>{const k=(now-bumpAt)/260;return k>0&&k<1?Math.round(Math.sin(k*Math.PI)*p*1.5):0}
-  function px(col,row,color,dy=0){
+  // o>0 draws the pixel grown by o on every side: the ink pass under the sprite leaves a hairline outline, so the light cap and trousers read on paper
+  function px(col,row,color,dy=0,o=0){
     const c=dir>0?col:GW-1-col
-    g.fillStyle=color;g.fillRect(Math.round(x+c*p),Math.round(top()+row*p-dy),p,p)
+    g.fillStyle=o?INK:color;g.fillRect(Math.round(x+c*p)-o,Math.round(top()+row*p-dy)-o,p+o*2,p+o*2)
   }
   function draw(now=performance.now()){
     g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H)
     // ground: a bead line in the flag's colours
     const beads=[COL.s,COL.y,COL.r,COL.y]
-    g.globalAlpha=.5
+    g.globalAlpha=.8
     for(let i=0,gx=0;gx<W;gx+=p*3,i++){g.fillStyle=beads[i%4];g.fillRect(gx,ground()+p*.5,p,p)}
     g.globalAlpha=1
     const walking=!calm.matches&&raf&&stride
     const frame=walking?Math.floor(clock*stride)%2:0
     const bob=walking&&frame?1:0, hop=lift(now)
-    body.forEach((row,r)=>[...row].forEach((ch,c)=>ch!=='.'&&px(c,r,COL[ch],bob+hop*.5)))
-    legs[frame].forEach((row,r)=>[...row].forEach((ch,c)=>ch!=='.'&&px(c,13+r,COL[ch])))
-    cart.forEach((row,r)=>[...row].forEach((ch,c)=>ch!=='.'&&px(CX+c,CY+r,COL[ch],r<8?hop:0)))
     const n=Math.min(slots.length,lane.flying?Math.floor(lane.shown):lane.cells.length)
-    for(let i=0;i<n;i++)px(slots[i][0],slots[i][1],lane.cells[i],hop)
+    for(const o of [1,0]){
+      body.forEach((row,r)=>[...row].forEach((ch,c)=>ch!=='.'&&px(c,r,COL[ch],bob+hop*.5,o)))
+      legs[frame].forEach((row,r)=>[...row].forEach((ch,c)=>ch!=='.'&&px(c,13+r,COL[ch],0,o)))
+      cart.forEach((row,r)=>[...row].forEach((ch,c)=>ch!=='.'&&px(CX+c,CY+r,COL[ch],r<8?hop:0,o)))
+      for(let i=0;i<n;i++)px(slots[i][0],slots[i][1],lane.cells[i],hop,o)
+    }
     // the bubble's tail points at the middle of the cap; the bubble slides to stay inside the lane
     const col=dir>0?4.5:GW-5.5,hx=x+col*p
     const left=Math.max(0,Math.min(W-bw,hx-22))

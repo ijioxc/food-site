@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{
   /* two grounds and three line colours, nothing else.
-     ink is the warm earth brown: the text on paper, and the ground of the cover, the cart lane and the footer */
+     ink is the warm earth brown: the text, the lines and the one filled button */
   --ink:#2b221b;--ink-2:#5c4f43;--ink-3:#6f6255;
   --paper:#f3ebdf;
   /* the same brown and paper, read the other way round on the dark ground */
@@ -24,9 +24,8 @@
   scroll-snap-type:y mandatory;
   scroll-behavior:smooth
 }
-/* paper is the default. Dark parts swap the same few variables, so every rule below works on both */
+/* every page is on paper: the cover, the cart lane and the footer included, so the site reads as one set of printed cards */
 body,dialog{--bg:var(--paper);--fg:var(--ink);--fg-2:var(--ink-2);--fg-3:var(--ink-3);--rule:#2b221b26;--frame:#2b221b66;--accent:var(--wine);--gold:var(--ochre);--label:var(--blue)}
-.hero,.lane,.colophon,html[data-page=home] .top{--bg:var(--ink);--fg:var(--ivory);--fg-2:var(--muted);--fg-3:var(--dim);--rule:#f3ebdf26;--frame:#f3ebdf55;--accent:var(--wine-l);--gold:var(--ochre-l);--label:var(--blue-l);color-scheme:dark}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.8 var(--body);letter-spacing:.02em;-webkit-font-smoothing:antialiased}
 .wrap{width:min(100% - var(--side) * 2,1200px);margin-inline:auto}
 button,a{color:inherit;cursor:pointer;text-decoration:none;font:inherit;letter-spacing:inherit}
@@ -102,9 +101,9 @@ html:lang(zh-Hant) .lang span:lang(zh-Hant),html:lang(en) .lang span:lang(en){co
 .page{position:relative;min-height:100vh;min-height:100svh;padding-top:var(--head);scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;background:var(--bg);color:var(--fg)}
 .page-body{position:relative;z-index:1;flex:1;min-height:0}
 /* the card's frame: an outer and an inner hairline down both sides and along the foot; the header's rules close the top */
-.page:not(.hero):before,.page:not(.hero):after{content:"";position:absolute;pointer-events:none;border:1px solid var(--frame);border-top:0}
-.page:not(.hero):before{inset:var(--head) var(--edge) var(--foot,var(--edge))}
-.page:not(.hero):after{inset:var(--head) calc(var(--edge) + 5px) calc(var(--foot,var(--edge)) + 5px);opacity:.6}
+.page:before,.page:after{content:"";position:absolute;pointer-events:none;border:1px solid var(--frame);border-top:0}
+.page:before{inset:var(--head) var(--edge) var(--foot,var(--edge))}
+.page:after{inset:var(--head) calc(var(--edge) + 5px) calc(var(--foot,var(--edge)) + 5px);opacity:.6}
 .dots{position:fixed;right:5px;top:50%;z-index:4;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
 .dots a{width:18px;height:18px;display:grid;place-items:center}
 .dots a:after{content:"";width:5px;height:5px;rotate:45deg;background:#93877a99;transition:background .2s,transform .2s}
@@ -116,7 +115,7 @@ html:lang(zh-Hant) .lang span:lang(zh-Hant),html:lang(en) .lang span:lang(en){co
 .deco{position:absolute;z-index:0;pointer-events:none;color:var(--fg);background:var(--art,none) center/contain no-repeat}
 .deco>img,.deco>svg{display:block;width:100%;height:100%;object-fit:contain}
 .deco--border{left:0;right:0;height:18px;background-repeat:repeat-x;background-size:auto 100%;background-position:left center}
-.deco--hero{bottom:0}
+.deco--hero{left:calc(var(--edge) + 14px);right:calc(var(--edge) + 14px);bottom:calc(var(--edge) + 14px);height:14px;opacity:.75}
 .deco--foot{top:-9px}
 .deco--maize{left:calc(var(--edge) - var(--side) + 14px);top:clamp(4px,1vh,12px);width:clamp(56px,6vw,96px);height:clamp(64px,15vh,128px)}
 .deco--marula{right:-16px;top:-26px;width:clamp(64px,6vw,96px);aspect-ratio:1;z-index:2}
@@ -151,7 +150,7 @@ html.show-deco .deco:after{content:attr(class);position:absolute;left:4px;top:2p
 .place{position:absolute;display:flex;align-items:center;gap:10px;font:italic 400 17px/1 var(--roman);letter-spacing:.06em;color:var(--fg-2);white-space:nowrap;transition:color .2s}
 .place:hover{color:var(--gold)}
 .hero-copy{position:relative;margin:auto 0 0;padding:0 var(--side) clamp(56px,12vh,140px);display:flex;flex-direction:column;align-items:flex-start}
-.hero-copy .mark{margin:0 0 -.12em -.06em;position:relative;z-index:1}
+.hero-copy .mark{margin:0 0 -.12em .04em;position:relative;z-index:1}
 /* the name stands on a fine line; the lead sits under it on the left and the link on the right */
 .hero-line{display:flex;justify-content:space-between;align-items:baseline;gap:16px 32px;flex-wrap:wrap;width:min(100%,720px,52vw);padding-top:16px;border-top:1px solid var(--frame)}
 .lead{max-width:24em;color:var(--fg-2);font:italic 400 18px/1.5 var(--roman);letter-spacing:.04em}
@@ -221,16 +220,16 @@ html:lang(zh-Hant) .lead{font:400 14px/1.8 var(--body);letter-spacing:.1em}
 .drink-sub span{font:italic 400 14px var(--roman);color:var(--fg-3)}
 .drink .order{margin-top:4px}
 
-/* the cart lane: a dark strip at the foot of the menu */
+/* the cart lane: the cook walks a bead line just under the menu card */
 .lane{background:var(--bg);color:var(--fg)}
 .lane-body{position:relative;height:var(--lane)}
 #lane{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 /* the bag: a speech bubble that rides above the cook's head (menu.js moves it) */
-#checkout{position:absolute;left:0;bottom:0;z-index:1;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;background:var(--ivory);color:var(--ink);font-size:12px;letter-spacing:.04em;white-space:nowrap;will-change:transform}
+#checkout{position:absolute;left:0;bottom:0;z-index:1;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;background:var(--ink);color:var(--paper);font-size:12px;letter-spacing:.04em;white-space:nowrap;will-change:transform}
 #checkout:after{content:"";position:absolute;left:var(--tail,24px);bottom:-5px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg);border-radius:0 0 2px 0}
 #checkout svg{width:15px;height:15px;stroke-width:1.5}
 #checkout strong{font:500 14px/1 var(--body);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.02em}
-#checkout:hover{background:#fff}
+#checkout:hover{background:var(--ochre);color:var(--ink)}
 #checkout.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{40%{scale:1.12}}
 #fly{position:fixed;inset:0;z-index:6;width:100%;height:100%;pointer-events:none}
@@ -292,7 +291,7 @@ blockquote footer{margin-top:12px;font-size:11px;color:var(--fg-3);letter-spacin
 .book{display:block;margin:14px 0 4px 4px;padding:9px 22px 8px;border:1px solid var(--accent);border-radius:50%;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--accent);rotate:-4deg;font:italic 500 15px/1.2 var(--roman);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 html:lang(zh-Hant) .book{font:400 13px/1.4 var(--body);letter-spacing:.14em}
 .book:disabled{opacity:.75}
-/* the footer: a thin dark bar, like the cart lane */
+/* the footer: a thin strip under the woven band */
 .colophon{position:relative;background:var(--bg);color:var(--fg-2)}
 .colophon-body{display:flex;align-items:center;gap:12px;min-height:var(--colophon);padding:12px 0 calc(12px + env(safe-area-inset-bottom));font-size:11.5px;letter-spacing:.14em}
 .colophon a{margin-left:auto}

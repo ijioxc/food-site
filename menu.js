@@ -444,8 +444,12 @@ refresh()
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`)
     coast.setAttribute('d',curve(AF,s)+curve(MG,s))
     const len=Math.ceil(coast.getTotalLength())
-    coast.style.strokeDasharray=len
-    coast.style.setProperty('--len',len)
+    // the faint second pen stroke follows the same coast
+    for(const line of [coast,$('#sketch')]){
+      line.setAttribute('d',coast.getAttribute('d'))
+      line.style.strokeDasharray=len
+      line.style.setProperty('--len',len)
+    }
     $('#eswatini').setAttribute('d',shape(s))
     const [x,y]=at(centre,s)
     dot.style.left=x+'px';dot.style.top=y+'px'

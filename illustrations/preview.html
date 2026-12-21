@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Likholele illustrations · preview</title>
+<style>
+  :root{
+    --night:#31271f;--ivory:#f3ebdf;--muted:#bcb09f;
+    --blue:#2f4a7a;--blue-l:#8193b8;--yellow:#c99a2e;--yellow-d:#9c7419;--red:#7c1d2a;--red-l:#b25a62;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:300 14px/1.6 system-ui,-apple-system,sans-serif;letter-spacing:.02em}
+  section{padding:40px clamp(16px,4vw,56px)}
+  h1,h2{margin:0 0 6px;font-weight:400;letter-spacing:.08em}
+  h1{font-size:20px} h2{font-size:15px;text-transform:uppercase}
+  p.note{margin:0 0 24px;max-width:60em;opacity:.75}
+  .dark{background:var(--night);color:var(--ivory)}
+  .light{background:var(--ivory);color:var(--night)}
+  .row{display:grid;grid-template-columns:repeat(6,1fr);gap:24px;align-items:end;margin:0 0 28px}
+  .row>figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .row svg{width:100%;height:150px}
+  .row figcaption{font-size:11px;letter-spacing:.12em;opacity:.6;white-space:nowrap}
+  .swatch{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+  .swatch i{width:14px;height:14px;border-radius:50%;background:currentColor}
+  /* the border tile is used as a mask so it repeats and still takes the text colour */
+  .band{height:24px;margin:0 0 28px;background:currentColor;
+    -webkit-mask:url(border.svg) repeat-x left center/auto 100%;mask:url(border.svg) repeat-x left center/auto 100%}
+  .band.big{height:44px}
+  /* stroke-dashoffset draw-in: pathLength="1" on every path makes 1 = the whole line */
+  .draw svg path{stroke-dasharray:1 2;stroke-dashoffset:1.01}
+  .draw.on svg path{animation:draw 1.2s cubic-bezier(.55,.1,.35,1) forwards;animation-delay:calc(var(--i)*1.8s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .stage{display:grid;grid-template-columns:repeat(3,1fr);gap:32px 40px}
+  .stage figure{margin:0;text-align:center}
+  .stage svg{width:100%;height:280px}
+  button{font:inherit;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:inherit;background:none;border:1px solid currentColor;border-radius:20px;padding:7px 18px;cursor:pointer;margin:0 0 24px}
+  @media (prefers-reduced-motion:reduce){.draw svg path{stroke-dasharray:none;stroke-dashoffset:0;animation:none!important}}
+  @media (max-width:760px){.row{grid-template-columns:repeat(3,1fr)}.stage{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<section class="dark" id="dark">
+  <h1>Likholele · line illustrations</h1>
+  <p class="note">Southern African plants and kitchen things for the Eswatini table. Every line is <code>stroke="currentColor"</code>, so the colour comes from CSS. Dark ground: ivory white, ochre, wine.</p>
+</section>
+
+<section class="light" id="light">
+  <h2>Light ground</h2>
+  <p class="note">Deep blue, ochre, wine on ivory.</p>
+</section>
+
+<section class="dark draw" id="drawDark">
+  <h2>Draw-in demo</h2>
+  <p class="note">Each path has <code>pathLength="1"</code>; CSS animates <code>stroke-dashoffset</code> from 1 to 0, staggered so every drawing takes about three seconds. It starts when the block scrolls into view.</p>
+  <button type="button" data-replay>Replay</button>
+  <div class="stage" style="color:var(--ivory)"></div>
+</section>
+
+<section class="light draw" id="drawLight">
+  <button type="button" data-replay>Replay</button>
+  <div class="stage" style="color:var(--blue)"></div>
+</section>
+
+<script>
+const names=['maize','marula','aloe','sorghum','pot','border'];
+const palettes={
+  dark:[['Ivory white','var(--ivory)'],['Ochre','var(--yellow)'],['Wine','var(--red-l)']],
+  light:[['Deep blue','var(--blue)'],['Ochre','var(--yellow-d)'],['Wine','var(--red)']]
+};
+const parse=t=>new DOMParser().parseFromString(t,'image/svg+xml').documentElement;
+
+Promise.all(names.map(n=>fetch(n+'.svg').then(r=>r.text()))).then(texts=>{
+  const svgs=Object.fromEntries(names.map((n,i)=>[n,{el:parse(texts[i]),kb:(new Blob([texts[i]]).size/1024).toFixed(1)}]));
+  const copy=n=>document.importNode(svgs[n].el,true);
+
+  for(const [id,list] of Object.entries(palettes)){
+    const sec=document.getElementById(id);
+    for(const [label,color] of list){
+      const sw=document.createElement('div');sw.className='swatch';sw.style.color=color;
+      sw.innerHTML='<i></i>'+label;sec.append(sw);
+      const row=document.createElement('div');row.className='row';row.style.color=color;
+      for(const n of names){
+        const fig=document.createElement('figure');
+        fig.append(copy(n));
+        const cap=document.createElement('figcaption');cap.textContent=`${n}.svg · ${svgs[n].kb} KB`;
+        fig.append(cap);row.append(fig);
+      }
+      sec.append(row);
+      const band=document.createElement('div');band.className='band';band.style.color=color;sec.append(band);
+    }
+    const big=document.createElement('div');big.className='band big';big.style.color=list[0][1];sec.append(big);
+  }
+
+  document.querySelectorAll('.stage').forEach(st=>{
+    for(const n of names.filter(n=>n!=='border')){
+      const fig=document.createElement('figure');fig.append(copy(n));st.append(fig);
+    }
+    st.querySelectorAll('svg').forEach(svg=>{const ps=svg.querySelectorAll('path');ps.forEach((p,i)=>p.style.setProperty('--i',(i/ps.length).toFixed(3)))});
+  });
+
+  const play=sec=>{sec.classList.remove('on');void sec.offsetWidth;sec.classList.add('on')};
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){play(e.target);io.unobserve(e.target)}}),{threshold:.3});
+  document.querySelectorAll('.draw').forEach(s=>io.observe(s));
+  document.querySelectorAll('[data-replay]').forEach(b=>b.onclick=()=>play(b.closest('.draw')));
+});
+</script>
+</body>
+</html>
